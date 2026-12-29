@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时屿 · 产品需求文档 v1.0（Windows 实施版）</title>
+<style>
+  :root{
+    --paper:#f4efe5; --paper-2:#fbf8f2; --white:#fffdf8;
+    --ink:#1d2822; --ink-2:#3c473f; --muted:#72766b;
+    --tomato:#e2553c; --tomato-soft:#fbe4dd; --tomato-deep:#b63c28;
+    --leaf:#3c6854; --leaf-soft:#e3ece5;
+    --amber:#d99a32; --amber-soft:#f8ecd5;
+    --line:#ded5c5; --line-soft:#ece5d8;
+    --dark:#1b2822; --dark-2:#24352d;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:15px;line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(rgba(29,40,34,.045) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  a{color:var(--tomato-deep);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .layout{max-width:1220px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:216px minmax(0,1fr);gap:28px;align-items:start}
+  /* ------------------------------ TOC ------------------------------ */
+  .toc{position:sticky;top:24px;font-size:13px;line-height:1.45}
+  .toc-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .toc-mark{width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--tomato) 0 72%,#e7dccb 72% 100%);position:relative;flex:none}
+  .toc-mark::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--paper)}
+  .toc-brand strong{font-family:var(--serif);font-size:17px;letter-spacing:.08em;display:block}
+  .toc-brand span{font-size:11px;color:var(--muted);letter-spacing:.12em;display:block}
+  .toc-label{font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin:18px 0 8px;padding-left:12px}
+  .toc nav a{display:block;padding:6px 12px;border-left:2px solid var(--line);color:var(--ink-2);transition:.15s}
+  .toc nav a:hover{color:var(--tomato-deep);border-left-color:var(--tomato);text-decoration:none;background:rgba(226,85,60,.05)}
+  .toc-meta{margin-top:22px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,253,248,.55);color:var(--muted);font-size:11.5px}
+  .toc-meta b{color:var(--ink);font-weight:600}
+  /* ------------------------------ PAPER ------------------------------ */
+  .paper{background:var(--paper-2);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 1px 0 #fff inset,0 24px 60px -30px rgba(29,40,34,.35)}
+  .cover{position:relative;padding:46px 48px 40px;color:#f5efe4;background:
+      radial-gradient(circle at 86% 24%,rgba(226,85,60,.32),transparent 34%),
+      radial-gradient(circle at 100% 100%,rgba(120,171,143,.18),transparent 42%),
+      linear-gradient(145deg,#1a2821 0%,#22362c 58%,#1c2b24 100%);
+    overflow:hidden}
+  .cover::after{content:"";position:absolute;right:-90px;top:-90px;width:360px;height:360px;border-radius:50%;border:1px solid rgba(245,239,228,.13);pointer-events:none}
+  .cover-kicker{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#c7d2c5}
+  .cover-kicker i{display:inline-block;width:26px;height:1px;background:var(--tomato)}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:.04em;line-height:1.6;white-space:nowrap}
+  .badge.draft{background:rgba(226,85,60,.18);color:#ffb6a5;border:1px solid rgba(226,85,60,.38)}
+  .badge.light{background:var(--leaf-soft);color:var(--leaf);border:1px solid #c9dbcf}
+  .cover h1{font-family:var(--serif);font-weight:700;font-size:64px;line-height:1.06;letter-spacing:.06em;margin:26px 0 6px}
+  .cover h1 small{display:block;font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.34em;color:#b7c4b9;margin-top:12px}
+  .cover-lead{font-family:var(--serif);font-size:20px;line-height:1.7;color:#e9e3d5;max-width:580px;margin:20px 0 30px}
+  .cover-lead em{font-style:normal;color:#ff9d86}
+  .cover-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid rgba(245,239,228,.16);padding-top:20px;margin-top:6px}
+  .cover-meta div span{display:block;font-size:10px;letter-spacing:.16em;color:#9fb0a3;margin-bottom:3px}
+  .cover-meta div b{font-weight:500;font-size:13px;color:#f1ebde}
+  .cover-orbit{position:absolute;right:42px;top:58px;width:150px;height:150px;pointer-events:none;opacity:.92}
+  .cover-orbit .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,var(--tomato) 0 62%,rgba(255,255,255,.12) 62% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+  .cover-orbit .ring2{position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(245,239,228,.24)}
+  .cover-orbit .leaf{position:absolute;right:-24px;bottom:-10px;width:58px;height:34px;border-radius:58px 8px 58px 8px;background:linear-gradient(135deg,#7da58d,#3c6854);transform:rotate(-22deg);opacity:.9}
+  .cover-orbit .core{position:absolute;inset:55px;border-radius:50%;background:#f5efe4}
+  .cover-orbit .core::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--tomato)}
+  .doc-body{padding:16px 48px 56px}
+  /* ------------------------------ CONTENT ------------------------------ */
+  .doc-body section{padding:42px 0 8px;border-top:1px solid var(--line-soft);margin-top:34px}
+  .doc-body section:first-child{border-top:0;margin-top:12px;padding-top:20px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-no{font-family:var(--mono);font-size:12px;color:var(--tomato);letter-spacing:.08em;flex:none;padding-top:6px}
+  h2{font-family:var(--serif);font-size:29px;line-height:1.3;margin:0;letter-spacing:.02em}
+  h3{font-family:var(--serif);font-size:19px;line-height:1.45;margin:30px 0 10px;letter-spacing:.02em}
+  h4{font-size:14px;font-weight:700;margin:20px 0 6px;letter-spacing:.02em}
+  p{margin:8px 0}
+  .lede{font-size:16.5px;color:var(--ink-2);line-height:1.85;text-wrap:pretty}
+  .card p,.callout p,td,li{text-wrap:pretty}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px;line-height:1.65}
+  .serif{font-family:var(--serif)}
+  .hl{background:linear-gradient(transparent 62%,rgba(226,85,60,.18) 62%);padding:0 2px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.03em;vertical-align:1px;white-space:nowrap}
+  .tag.p0{background:var(--tomato-soft);color:var(--tomato-deep)}
+  .tag.p1{background:var(--amber-soft);color:#8b5d12}
+  .tag.p2{background:#e9e6df;color:#6f726a}
+  .tag.leaf{background:var(--leaf-soft);color:var(--leaf)}
+  .quote{margin:22px 0;padding:20px 24px;border-radius:14px;background:linear-gradient(135deg,#1f3028,#2a4034);color:#f3ede1;font-family:var(--serif);font-size:19px;line-height:1.7;position:relative;overflow:hidden}
+  .quote::before{content:"“";position:absolute;right:18px;top:-20px;font-size:120px;color:rgba(255,255,255,.07);font-family:Georgia,serif}
+  .quote small{display:block;font-family:var(--sans);font-size:12px;color:#afc0b3;margin-top:8px;letter-spacing:.04em}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .card{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+  .card .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--tomato);text-transform:uppercase;display:block;margin-bottom:4px}
+  .card h4{margin:0 0 4px;font-size:14.5px}
+  .card p{font-size:13px;color:var(--ink-2);margin:0;line-height:1.7}
+  .card.tint-tomato{background:#fdf1ec;border-color:#f1d0c4}
+  .card.tint-leaf{background:#eef4ef;border-color:#cfdfd3}
+  .card.tint-amber{background:#fcf5e7;border-color:#ecd9b5}
+  .callout{margin:16px 0;padding:14px 16px 14px 18px;border-left:3px solid var(--tomato);border-radius:0 12px 12px 0;background:#fcf3ee;font-size:13.5px;line-height:1.75}
+  .callout.leaf{border-left-color:var(--leaf);background:#eff5f0}
+  .callout.amber{border-left-color:var(--amber);background:#fbf4e5}
+  .callout b{display:block;margin-bottom:2px}
+  .callout p{margin:2px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0;line-height:1.72}
+  li::marker{color:var(--tomato)}
+  .tight li{margin:2px 0}
+  /* tables */
+  .table-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+  table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.65}
+  th{text-align:left;font-weight:600;color:var(--ink-2);background:#f5efe4;padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px;letter-spacing:.02em}
+  td{padding:10px 13px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--ink-2)}
+  tr:last-child td{border-bottom:0}
+  td b,td strong{color:var(--ink)}
+  td code,p code,li code{font-family:var(--mono);font-size:11.5px;background:#f1ece2;padding:1px 5px;border-radius:5px;color:#5b4a3e}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* loop & flow */
+  .loop{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  .loop-step{position:relative;padding:16px 14px 14px;border-radius:14px;background:var(--white);border:1px solid var(--line);min-height:138px}
+  .loop-step:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--tomato);font-weight:700;background:var(--paper-2);width:14px;text-align:center;z-index:1}
+  .loop-step .n{font-family:var(--mono);font-size:10px;color:var(--tomato);letter-spacing:.12em}
+  .loop-step strong{display:block;font-family:var(--serif);font-size:16px;margin:3px 0 4px}
+  .loop-step p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+  .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .flow .node{flex:1;min-width:120px;padding:11px 12px;border-radius:11px;background:var(--white);border:1px solid var(--line);font-size:12.5px;line-height:1.55}
+  .flow .node b{display:block;font-size:12.5px;margin-bottom:2px}
+  .flow .node span{color:var(--muted);font-size:11.5px}
+  .flow .node.accent{background:#fdf1ec;border-color:#efc9bd}
+  .flow .node.leaf{background:#eef4ef;border-color:#cfdfd3}
+  .flow .arrow{align-self:center;color:var(--tomato);font-weight:700;font-size:14px}
+  /* IA tree */
+  .ia{display:grid;grid-template-columns:200px 1fr;gap:0;margin:14px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--white)}
+  .ia-side{padding:14px 16px;background:#f5efe4;border-right:1px solid var(--line);font-size:12.5px}
+  .ia-side b{display:block;font-family:var(--serif);font-size:15px;margin-bottom:8px}
+  .ia-side div{padding:3px 0;color:var(--ink-2)}
+  .ia-main{padding:14px 18px;font-size:12.5px}
+  .ia-main .row{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line-soft)}
+  .ia-main .row:last-child{border-bottom:0}
+  .ia-main .row b{color:var(--leaf);font-weight:600}
+  /* state machine */
+  .states{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+  .state{padding:7px 12px;border-radius:10px;background:var(--white);border:1px solid var(--line);font-size:12px;font-weight:600}
+  .state.on{background:var(--tomato-soft);border-color:#efc4b8;color:var(--tomato-deep)}
+  .state.rest{background:var(--leaf-soft);border-color:#c9dbcf;color:var(--leaf)}
+  .states .sep{color:var(--muted);font-size:11px}
+  /* mockup */
+  .mock-frame{margin:20px 0 8px;border-radius:18px;padding:10px;background:linear-gradient(145deg,#dfd6c6,#cfc4b1);box-shadow:0 22px 46px -26px rgba(29,40,34,.55)}
+  .app{background:#fbf8f2;border-radius:11px;overflow:hidden;border:1px solid rgba(29,40,34,.16);font-size:11px;line-height:1.5}
+  .app-bar{height:28px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#f1ebdf;border-bottom:1px solid #e3d9c8}
+  .app-bar i{width:8px;height:8px;border-radius:50%;background:#d7c9b4;display:inline-block}
+  .app-bar i:first-child{background:#e2553c}
+  .app-bar span{flex:1;text-align:center;color:#8a8478;font-size:10px;letter-spacing:.05em;padding-right:36px}
+  .app-body{display:grid;grid-template-columns:128px minmax(0,1fr) 190px;min-height:336px}
+  .app-side{background:#f4efe5;padding:13px 10px;border-right:1px solid #e6ddcd}
+  .app-logo{display:flex;align-items:center;gap:6px;font-family:var(--serif);font-weight:700;font-size:13px;margin-bottom:12px}
+  .app-logo i{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--tomato) 0 70%,#e6dccb 70% 100%);display:inline-block}
+  .app-nav{display:block;padding:5px 8px;border-radius:7px;color:#63685f;margin:1px 0}
+  .app-nav.on{background:#fffdf8;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(29,40,34,.07)}
+  .app-nav span{float:right;color:#9a9385;font-family:var(--mono);font-size:9.5px}
+  .app-side .app-hr{height:1px;background:#e3d9c8;margin:9px 2px}
+  .app-side .app-cap{font-size:9px;letter-spacing:.12em;color:#9a9385;padding:0 8px;margin-bottom:2px}
+  .app-main{padding:14px 16px;background:#fbf8f2;min-width:0}
+  .app-hello{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .app-hello b{font-family:var(--serif);font-size:16px;display:block;line-height:1.3}
+  .app-hello small{color:#8a8478;font-size:9.5px}
+  .app-pill{background:#fdf1ec;color:var(--tomato-deep);border:1px solid #f1d0c4;padding:2px 7px;border-radius:999px;font-size:9px;white-space:nowrap}
+  .app-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:11px}
+  .app-stat{background:#fffdf8;border:1px solid #e9e1d3;border-radius:8px;padding:6px 8px}
+  .app-stat span{display:block;font-size:8.5px;color:#938c7e;letter-spacing:.04em}
+  .app-stat b{font-family:var(--mono);font-size:12px;color:var(--ink)}
+  .app-stat em{font-style:normal;font-size:8.5px;color:#938c7e;font-family:var(--sans)}
+  .app-sec{font-size:10px;font-weight:700;letter-spacing:.06em;color:#5f665c;margin:0 0 5px;display:flex;justify-content:space-between}
+  .app-sec span{font-weight:400;color:#a09a8c;font-size:8.5px}
+  .app-task{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid #e9e1d3;border-radius:8px;background:#fffdf8;margin-bottom:5px}
+  .app-task .box{width:11px;height:11px;border:1.5px solid #b9b3a4;border-radius:4px;flex:none}
+  .app-task .box.done{background:var(--leaf);border-color:var(--leaf)}
+  .app-task .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-task .txt small{display:block;font-size:8px;color:#9a9385}
+  .app-task .go{font-size:8.5px;color:var(--tomato-deep);background:#fdf1ec;padding:1px 5px;border-radius:5px;white-space:nowrap}
+  .app-task.done .txt{color:#a09a8c;text-decoration:line-through}
+  .app-task .pri{width:5px;height:5px;border-radius:50%;background:var(--tomato);flex:none}
+  .app-right{padding:14px 12px;background:#f4efe5;border-left:1px solid #e6ddcd}
+  .app-right .app-cap{font-size:9px;letter-spacing:.12em;color:#9a9385;margin-bottom:8px}
+  .app-timer{background:#1f3028;border-radius:13px;padding:13px 10px;text-align:center;color:#f4efe5;margin-bottom:11px}
+  .ring{width:86px;height:86px;margin:0 auto 6px;border-radius:50%;background:conic-gradient(var(--tomato) 0 68%,rgba(255,255,255,.15) 68% 100%);display:grid;place-items:center}
+  .ring>div{width:70px;height:70px;border-radius:50%;background:#1f3028;display:grid;place-items:center}
+  .ring b{font-family:var(--mono);font-size:17px;letter-spacing:.02em;font-weight:600}
+  .app-timer .what{font-size:10px;color:#e7ded0;margin-bottom:2px}
+  .app-timer .sub{font-size:8.5px;color:#9fb2a4}
+  .app-timer .btns{display:flex;gap:5px;margin-top:9px}
+  .app-timer .btns span{flex:1;padding:4px 0;border-radius:6px;background:rgba(255,255,255,.1);font-size:8.5px}
+  .app-timer .btns span.main{background:var(--tomato);color:#fff;font-weight:600}
+  .app-habit{display:flex;align-items:center;gap:7px;padding:6px 7px;background:#fffdf8;border:1px solid #e9e1d3;border-radius:8px;margin-bottom:5px}
+  .app-habit .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid #d8cab6;display:grid;place-items:center;font-size:9px;color:#fff;flex:none}
+  .app-habit .dot.on{background:var(--leaf);border-color:var(--leaf)}
+  .app-habit .dot.focus{background:var(--tomato);border-color:var(--tomato)}
+  .app-habit .name{flex:1;font-size:10px}
+  .app-habit .name small{display:block;font-size:8px;color:#9a9385}
+  .app-habit .streak{font-family:var(--mono);font-size:8.5px;color:var(--leaf);background:#eef4ef;border-radius:5px;padding:1px 5px}
+  .mock-caption{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 16px}
+  /* misc */
+  .kbd{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--white);color:var(--ink-2);white-space:nowrap}
+  .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .swatch{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--white);font-size:11px}
+  .swatch i{display:block;height:42px}
+  .swatch span{display:block;padding:6px 8px;line-height:1.45}
+  .swatch b{display:block;font-size:11.5px}
+  .swatch code{font-family:var(--mono);font-size:10px;color:var(--muted);background:none;padding:0}
+  .prio-table td:first-child{white-space:nowrap;font-weight:600;color:var(--ink)}
+  .checklist{list-style:none;padding-left:0;margin:10px 0}
+  .checklist li{position:relative;padding-left:24px;margin:6px 0}
+  .checklist li::before{content:"";position:absolute;left:0;top:6px;width:13px;height:13px;border:1.5px solid #c5b9a5;border-radius:4px;background:var(--white)}
+  .checklist li::marker{content:""}
+  .checklist li.ok::before{background:var(--leaf);border-color:var(--leaf);box-shadow:inset 0 0 0 3px var(--white)}
+  .footer-note{margin-top:36px;padding-top:18px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+  /* responsive */
+  @media (max-width:1020px){
+    .layout{grid-template-columns:1fr;max-width:920px}
+    .toc{position:static;order:2;display:none}
+    .cover{padding:38px 34px 34px}
+    .doc-body{padding:12px 34px 44px}
+    .app-body{grid-template-columns:118px minmax(0,1fr)}
+    .app-right{display:none}
+  }
+  @media (max-width:720px){
+    body{font-size:14px}
+    .layout{padding:14px 10px 50px}
+    .cover{padding:28px 22px 26px}
+    .cover h1{font-size:46px}
+    .cover-lead{font-size:17px;margin-right:0}
+    .cover-orbit{display:none}
+    .cover-meta{grid-template-columns:1fr 1fr;gap:12px}
+    .doc-body{padding:8px 20px 36px}
+    h2{font-size:24px}
+    .grid-2,.grid-3,.grid-4,.loop{grid-template-columns:1fr}
+    .loop-step{min-height:0}
+    .loop-step:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}
+    .ia{grid-template-columns:1fr}
+    .ia-side{border-right:0;border-bottom:1px solid var(--line)}
+    .app-body{grid-template-columns:1fr}
+    .app-side{display:none}
+    .flow{flex-direction:column}
+    .flow .arrow{transform:rotate(90deg);align-self:flex-start;margin-left:18px}
+    .swatches{grid-template-columns:1fr 1fr}
+    .cover-orbit{display:none}
+  }
+  @media print{
+    body{background:#fff;font-size:11px}
+    .layout{display:block;max-width:none;padding:0}
+    .toc{display:none}
+    .paper{box-shadow:none;border:0;border-radius:0}
+    .cover{padding:28px 32px;border-radius:0}
+    .doc-body{padding:8px 32px 24px}
+    .doc-body section{break-inside:avoid-page}
+    .mock-frame{box-shadow:none}
+    .app{font-size:9px}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-brand">
+      <span class="toc-mark"></span>
+      <div><strong>时屿</strong><span>SHIYU · PRD</span></div>
+    </div>
+    <div class="toc-label">目录 Contents</div>
+    <nav>
+      <a href="#summary">00 一页读懂</a>
+      <a href="#positioning">01 产品定位</a>
+      <a href="#loop">02 核心闭环</a>
+      <a href="#scope">03 范围与优先级</a>
+      <a href="#spec">04 功能规格</a>
+      <a href="#flows">05 关键流程</a>
+      <a href="#data">06 数据模型</a>
+      <a href="#design">07 设计与交互</a>
+      <a href="#tech">08 技术方案</a>
+      <a href="#metrics">09 指标与验收</a>
+      <a href="#roadmap">10 路线图与风险</a>
+      <a href="#open">11 待确认事项</a>
+    </nav>
+    <div class="toc-meta">
+      <div><b>版本</b> v1.0 实施版</div>
+      <div><b>更新</b> 2026-12-29</div>
+      <div><b>平台</b> Windows 10 / 11</div>
+      <div><b>形态</b> 本地优先桌面应用</div>
+    </div>
+  </aside>
+
+  <article class="paper">
+    <header class="cover">
+      <div class="cover-kicker"><i></i>Product Requirements Document <span class="badge draft">Windows 实施版</span></div>
+      <h1>时屿<small>SHIYU · DESKTOP TIME COMPANION</small></h1>
+      <p class="cover-lead">把待办、番茄与打卡放进同一张桌面，<br>让每一次专注，都<em>自然落到今天</em>。</p>
+      <div class="cover-meta">
+        <div><span>产品名称</span><b>时屿 Shiyu</b></div>
+        <div><span>文档版本</span><b>v1.0 / 2026-12-29</b></div>
+        <div><span>目标平台</span><b>Windows 10 / 11（x64）</b></div>
+        <div><span>文档状态</span><b>Windows 单平台 · 已实施</b></div>
+      </div>
+      <div class="cover-orbit" aria-hidden="true">
+        <div class="ring"></div><div class="ring2"></div><div class="core"></div><div class="leaf"></div>
+      </div>
+    </header>
+
+    <div class="doc-body">
+
+      <!-- 00 SUMMARY -->
+      <section id="summary">
+        <div class="sec-head"><span class="sec-no">00</span><h2>一页读懂</h2></div>
+        <p class="lede">市面上的效率工具常把「要做什么」「什么时候做」「做完有没有坚持」拆成三个应用。时屿把它们收进安静的桌面空间：<span class="hl">待办决定方向，番茄负责推进，打卡记录坚持</span>。它们不是并排的标签页，而是共享同一个「今天」。</p>
+
+        <div class="grid-3">
+          <div class="card tint-tomato"><span class="k">What</span><h4>一个应用，三种节奏</h4><p>待办管理任务，<br>番茄计时帮助开始，<br>习惯打卡承接坚持。<br>数据全部留在本地。</p></div>
+          <div class="card tint-leaf"><span class="k">Who</span><h4>想认真过好今天的人</h4><p>学生、知识工作者、<br>自由职业者与创作者。<br>容易被打断，<br>又不想被复杂系统拖累。</p></div>
+          <div class="card tint-amber"><span class="k">Why</span><h4>缝合点就是「今天」</h4><p>任务一键进入专注；<br>完成后可推进任务，<br>或用专注完成打卡；<br>结果都回流到今日概览。</p></div>
+        </div>
+
+        <div class="quote">
+          不是再做一个功能更多的清单，<br>而是做一个让你更少切换、更容易开始、<br>更愿意回看的桌面伙伴。
+          <small>时屿产品主张 · Product Thesis</small>
+        </div>
+
+        <div class="grid-4">
+          <div class="card"><span class="k">01</span><h4>少切换</h4><p>待办、专注、打卡在同一个窗口与托盘内完成。</p></div>
+          <div class="card"><span class="k">02</span><h4>易开始</h4><p>每个任务和习惯旁都有「开始专注」，一次点击进入计时。</p></div>
+          <div class="card"><span class="k">03</span><h4>有回响</h4><p>完成的每一轮专注，会留下时长并推进任务或打卡。</p></div>
+          <div class="card"><span class="k">04</span><h4>可掌控</h4><p>本地优先、离线可用、无账号负担，数据可导出。</p></div>
+        </div>
+      </section>
+
+      <!-- 01 POSITIONING -->
+      <section id="positioning">
+        <div class="sec-head"><span class="sec-no">01</span><h2>产品定位</h2></div>
+
+        <h3>1.1 要解决的问题</h3>
+        <p>目标用户并不缺工具，缺的是一条从「知道要做什么」到「真的开始做」再到「看见自己坚持了多久」的顺滑路径。现状的摩擦主要来自四处：</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:21%">摩擦</th><th style="width:40%">真实表现</th><th>造成的后果</th></tr></thead>
+            <tbody>
+              <tr><td><b>入口割裂</b></td><td>清单在 A 应用，计时器在 B 应用或手机，打卡在小程序或纸质表格。</td><td>开始前要先切换，注意力在启动阶段就流失。</td></tr>
+              <tr><td><b>数据不相通</b></td><td>待办完成后不知道花了多久；专注记录不知道服务了哪件事；打卡与工作成果彼此孤立。</td><td>只能看到「忙」，看不到「推进了什么、坚持了什么」。</td></tr>
+              <tr><td><b>反馈太薄</b></td><td>待办只显示未完成数量，计时器结束只响一声，习惯打卡只留一个点。</td><td>缺少即时的完成感，长期使用依赖意志力。</td></tr>
+              <tr><td><b>系统过重</b></td><td>全能工作台需要账号、模板、看板和大量配置。</td><td>维护成本高于收益，最终放弃。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>1.2 产品愿景与定位</h3>
+        <p class="lede"><b>愿景：</b>成为一台「安静但会回应你」的桌面时间伙伴——打开它，就知道今天最值得做的下一件事。</p>
+        <p class="lede"><b>定位：</b><b>轻量、本地优先、为个人设计的桌面时间管理应用</b>。它用「今天」把待办管理、番茄专注与习惯打卡缝合成一个闭环，而不是三套各自为政的功能。</p>
+        <div class="callout leaf"><b>一句话定位</b><p>给不想在多个效率工具间切换的人：一个把任务、专注和坚持放在同一张桌面上的轻量应用。</p></div>
+
+        <h3>1.3 目标用户与核心场景</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">用户</th><th style="width:30%">典型画像</th><th style="width:26%">核心诉求</th><th>典型场景</th></tr></thead>
+            <tbody>
+              <tr><td><b>学生 / 备考者</b></td><td>每天有明确学习任务，需要长时间专注与稳定习惯。</td><td>把学习计划拆成可执行时段，看见坚持。</td><td>上午列出 3 项复习任务，各专注 1–2 个番茄；晚上完成「背单词 20 分钟」专注打卡。</td></tr>
+              <tr><td><b>知识工作者</b></td><td>任务多、切换频繁，容易被消息与临时事项打断。</td><td>快速收集、聚焦今日、留下可回看的工作记录。</td><td>临时想到的待办用快捷键丢进收集箱；选一件要事开始番茄，完成后自动标记任务。</td></tr>
+              <tr><td><b>自由职业者 / 创作者</b></td><td>自主安排时间，但缺少外部节奏与边界。</td><td>用固定仪式进入深度工作，按项目积累专注时长。</td><td>为新项目建立任务与写作习惯，以 50/10 节奏工作，周复盘查看专注分布。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">不属于核心用户：需要多人协作、审批、甘特图或企业项目管理的团队用户；需要跨端强同步与社交排行榜的用户。</p>
+
+        <h3>1.4 产品原则</h3>
+        <div class="grid-2">
+          <div class="card"><span class="k">Principle 01</span><h4>今天优先于一切</h4><p>默认进入「今天」，而不是一个庞大的全部任务列表。每一个功能都要回答：它如何帮助用户推进今天？</p></div>
+          <div class="card"><span class="k">Principle 02</span><h4>连接先于数量</h4><p>不靠堆功能取胜。每个新功能必须至少与待办、专注、打卡中的两者产生真实连接，否则不做。</p></div>
+          <div class="card"><span class="k">Principle 03</span><h4>克制记录，慷慨反馈</h4><p>用户输入尽可能少：一个标题、一次点击即可。完成后的反馈要清晰、温暖，但不打扰。</p></div>
+          <div class="card"><span class="k">Principle 04</span><h4>本地优先，用户拥有数据</h4><p>无需注册即可使用，离线完整可用。数据默认只存在本机，导出格式开放。</p></div>
+        </div>
+
+        <h3>1.5 商业与成功假设</h3>
+        <p>本文档聚焦产品与体验定义，商业模式仅作为范围约束：V1 采用免费本地基础版，不引入账号、订阅与付费墙；后续可探索「专业版一次性买断」（高级统计、多设备同步、主题定制）。因此 V1 不设计登录、支付、云同步与团队能力，但数据模型需预留同步所需的稳定 ID 与时间戳。</p>
+      </section>
+
+      <!-- 02 LOOP -->
+      <section id="loop">
+        <div class="sec-head"><span class="sec-no">02</span><h2>核心闭环与信息架构</h2></div>
+        <p class="lede">时屿的核心体验是一条每天都会走一遍的短闭环：<b>计划 → 专注 → 打卡 → 回看</b>。三个模块通过这条闭环彼此供能，而不是简单拼在一起。</p>
+
+        <div class="loop">
+          <div class="loop-step"><span class="n">STEP 01 · PLAN</span><strong>计划</strong><p>从收集箱挑出今天真正要做的 1–3 件事，安排优先级；需要长期坚持的事，放进打卡。</p></div>
+          <div class="loop-step"><span class="n">STEP 02 · FOCUS</span><strong>专注</strong><p>在任意任务或「专注打卡」习惯旁点击开始，进入专注视图，只看见当前这一件事。</p></div>
+          <div class="loop-step"><span class="n">STEP 03 · CHECK-IN</span><strong>打卡</strong><p>一轮专注结束：选择是否完成任务；若是习惯专注，则自动完成当日打卡；当然也可以手动打勾。</p></div>
+          <div class="loop-step"><span class="n">STEP 04 · REVIEW</span><strong>回看</strong><p>今日概览即时汇总完成数、专注分钟与打卡进度；趋势与周报在后续版本沉淀。</p></div>
+        </div>
+
+        <h3>2.1 三条「缝合线」</h3>
+        <div class="grid-3">
+          <div class="card tint-tomato"><span class="k">缝合线 A</span><h4>任务 → 专注：带着上下文开始</h4><p>每个任务行提供「开始专注」。计时器、专注视图、托盘提示与历史记录都携带该任务标题；会话完成后累计到任务的实际专注时长。</p></div>
+          <div class="card tint-leaf"><span class="k">缝合线 B</span><h4>专注 → 打卡：让坚持有过程</h4><p>创建习惯时可开启「专注打卡」。这类习惯旁出现开始按钮，完成一轮绑定该习惯的专注，即自动完成当日打卡并标记来源。</p></div>
+          <div class="card tint-amber"><span class="k">缝合线 C</span><h4>三者 → 今天：一张桌面看全</h4><p>「今天」顶部同时呈现待办、专注、打卡三项进度；右侧上下文面板并排展示当前计时与今日习惯，减少页面往返。</p></div>
+        </div>
+        <div class="callout"><b>设计红线：不做「数据孤岛」</b><p>任何一端产生的行为，都要在另外两端至少留下一处可感知的回响：任务专注后回写时长；习惯专注后回流打卡；打卡与专注共同汇入今日概览。</p></div>
+
+        <h3>2.2 界面概念稿</h3>
+        <p class="small muted">下图用于表达信息层级与视觉气质，不是最终像素稿。三栏布局：左侧导航、中间「今天」工作区、右侧「专注 + 打卡」上下文面板。</p>
+        <div class="mock-frame" aria-label="时屿桌面端今天页面界面概念稿">
+          <div class="app">
+            <div class="app-bar"><i></i><i></i><i></i><span>时屿 · 今天</span></div>
+            <div class="app-body">
+              <div class="app-side">
+                <div class="app-logo"><i></i>时屿</div>
+                <div class="app-nav on">今天 <span>3/5</span></div>
+                <div class="app-nav">待办 <span>8</span></div>
+                <div class="app-nav">专注 <span>2</span></div>
+                <div class="app-nav">打卡 <span>2/3</span></div>
+                <div class="app-nav">统计</div>
+                <div class="app-hr"></div>
+                <div class="app-cap">智能清单</div>
+                <div class="app-nav">收集箱 <span>4</span></div>
+                <div class="app-nav">计划 <span>3</span></div>
+                <div class="app-nav">已完成</div>
+                <div class="app-hr"></div>
+                <div class="app-cap">设置</div>
+                <div class="app-nav">偏好与数据</div>
+              </div>
+              <div class="app-main">
+                <div class="app-hello">
+                  <div><b>下午好，今天也只做重要的事</b><small>12 月 29 日 · 周二 · 第 4 周</small></div>
+                  <span class="app-pill">今日目标 2 / 4 轮</span>
+                </div>
+                <div class="app-strip">
+                  <div class="app-stat"><span>待办完成</span><b>3 <em>/ 5 项</em></b></div>
+                  <div class="app-stat"><span>专注时长</span><b>52 <em>分钟</em></b></div>
+                  <div class="app-stat"><span>今日打卡</span><b>2 <em>/ 3 项</em></b></div>
+                </div>
+                <div class="app-sec">今日待办<span>按优先级</span></div>
+                <div class="app-task"><span class="box"></span><span class="pri"></span><div class="txt">完成产品文档初稿<small>已专注 25 分钟 · 计划 14:00</small></div><span class="go">继续专注</span></div>
+                <div class="app-task"><span class="box"></span><div class="txt">回复合作邮件<small>收集箱 · 15 分钟可完成</small></div><span class="go">专注</span></div>
+                <div class="app-task"><span class="box"></span><div class="txt">整理本周阅读笔记<small>已顺延 1 天</small></div><span class="go">专注</span></div>
+                <div class="app-task done"><span class="box done"></span><div class="txt">预约周末体检</div></div>
+              </div>
+              <div class="app-right">
+                <div class="app-cap">今日专注</div>
+                <div class="app-timer">
+                  <div class="ring"><div><b>17:42</b></div></div>
+                  <div class="what">完成产品文档初稿</div>
+                  <div class="sub">第 2 / 4 轮 · 25 分钟</div>
+                  <div class="btns"><span class="main">暂停</span><span>放弃</span></div>
+                </div>
+                <div class="app-cap">今日打卡 · 2 / 3</div>
+                <div class="app-habit"><span class="dot on">✓</span><div class="name">阅读 30 分钟<small>专注完成</small></div><span class="streak">12 天</span></div>
+                <div class="app-habit"><span class="dot on">✓</span><div class="name">喝够 8 杯水<small>手动打卡</small></div><span class="streak">5 天</span></div>
+                <div class="app-habit"><span class="dot focus">▶</span><div class="name">拉伸 10 分钟<small>专注打卡 · 可开始</small></div><span class="streak">4 天</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mock-caption">概念稿：左侧导航负责切换模块；中间负责「今天做什么」；右侧让专注与打卡始终触手可及。</p>
+
+        <h3>2.3 信息架构</h3>
+        <div class="ia">
+          <div class="ia-side">
+            <b>一级导航</b>
+            <div>今天 <span class="tag p0">默认</span></div>
+            <div>待办 <span class="tag p0">P0</span></div>
+            <div>专注 <span class="tag p0">P0</span></div>
+            <div>打卡 <span class="tag p0">P0</span></div>
+            <div>统计 <span class="tag p1">P1</span></div>
+            <div>设置 <span class="tag p0">P0</span></div>
+          </div>
+          <div class="ia-main">
+            <div class="row"><b>今天</b><span>问候与日期 · 三项进度 · 今日待办（含顺延） · 今日打卡 · 当前专注入口</span></div>
+            <div class="row"><b>待办</b><span>收集箱（无日期） / 今天 / 计划（未来日期） / 已完成；支持新建、编辑、完成、恢复、删除</span></div>
+            <div class="row"><b>专注</b><span>大计时器与专注视图 · 时长与循环设置入口 · 今日/历史专注记录</span></div>
+            <div class="row"><b>打卡</b><span>今日应打卡习惯 · 新建/编辑习惯 · 习惯详情（月历、连续天数、完成率、归档）</span></div>
+            <div class="row"><b>统计</b><span>P1：周趋势、专注分布、打卡热力图、周报卡片；P0 仅在今天页展示当日汇总</span></div>
+            <div class="row"><b>设置</b><span>专注时长与循环 · 提示音与通知 · 主题 · 全局快捷键 · 导出/导入 · 关于</span></div>
+          </div>
+        </div>
+        <p class="small muted">全局层：系统托盘图标与菜单、全局快速收集浮窗、系统通知、专注完成后的轻量结算弹层。</p>
+      </section>
+      <!-- 03 SCOPE -->
+      <section id="scope">
+        <div class="sec-head"><span class="sec-no">03</span><h2>范围与优先级</h2></div>
+        <p class="lede">MVP 只交付一条完整、可靠的日常闭环。优先级定义：<span class="tag p0">P0</span> 首次发布必须具备，缺少则闭环不成立；<span class="tag p1">P1</span> 首个迭代增强，不阻塞发布；<span class="tag p2">P2</span> 远期探索，本文档仅记录方向。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:14%">模块</th><th style="width:9%">优先级</th><th>能力</th><th style="width:30%">为什么在这个优先级</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="2"><b>今天</b></td><td><span class="tag p0">P0</span></td><td>今日概览（待办 x/y、专注轮数与分钟、打卡 x/y）、今日待办、今日习惯、当前专注卡片</td><td>产品门面，也是三条缝合线的汇合点。</td></tr>
+              <tr><td><span class="tag p1">P1</span></td><td>规则化「下一步建议」、每日收尾回顾卡片</td><td>提升回访与反思价值，但不影响核心闭环。</td></tr>
+              <tr><td rowspan="2"><b>待办</b></td><td><span class="tag p0">P0</span></td><td>快速新建、标题/备注、计划日期、优先级、完成/恢复、删除、智能清单（收集箱/今天/计划/已完成）、任务行开始专注、实际专注时长回写</td><td>方向与上下文来源；必须足够轻，避免变成项目管理工具。</td></tr>
+              <tr><td><span class="tag p1">P1</span></td><td>子任务、标签、手动拖拽排序、搜索、循环任务、任务预估番茄数</td><td>重度用户增强；先观察 P0 的任务规模与使用方式。</td></tr>
+              <tr><td rowspan="2"><b>专注</b></td><td><span class="tag p0">P0</span></td><td>番茄计时（专注/短休/长休）、开始/暂停/继续/放弃/跳过、预设与自定义时长、循环与长休规则、绑定任务或习惯、专注视图、系统托盘、系统通知、提示音、会话记录、退出/休眠恢复</td><td>推进器；计时可靠性与状态不丢失是信任底线。</td></tr>
+              <tr><td><span class="tag p1">P1</span></td><td>白噪音、滴答声、自动开始休息/下一轮、任务预估轮数、每日专注目标自定义、置顶迷你计时窗</td><td>增强沉浸感与个性化，不影响基本计时。</td></tr>
+              <tr><td rowspan="2"><b>打卡</b></td><td><span class="tag p0">P0</span></td><td>新建/编辑/归档习惯、每天或每周指定日、今日打卡/当日撤销、专注打卡（绑定专注自动打勾）、连续天数与最长连续、月历视图、完成率、可选每日提醒</td><td>坚持的承载体；打卡规则必须无歧义、可解释。</td></tr>
+              <tr><td><span class="tag p1">P1</span></td><td>每周 N 次、补卡（每月限次）、数量型打卡（如喝水 8 杯）、习惯分组、打卡备注、休息日豁免</td><td>覆盖更多习惯类型，但会显著增加规则复杂度。</td></tr>
+              <tr><td rowspan="2"><b>统计与数据</b></td><td><span class="tag p0">P0</span></td><td>今日汇总、本地 SQLite 持久化、首次启动引导、设置、导出 JSON</td><td>保证基本可回看与数据可带走。</td></tr>
+              <tr><td><span class="tag p1">P1</span></td><td>统计页（7 日趋势、专注分布、打卡热力图）、JSON 导入、周报卡片、数据自动备份</td><td>形成长期回看价值；依赖一定量的历史数据。</td></tr>
+              <tr><td><b>体验与系统</b></td><td><span class="tag p0">P0</span></td><td>亮/暗主题（跟随系统）、全局快速收集快捷键、托盘常驻、空状态、错误提示、快捷键基础集</td><td>桌面应用的基础体验与快速收集入口。</td></tr>
+              <tr><td><b>远期</b></td><td><span class="tag p2">P2</span></td><td>端到端加密多设备同步、移动端、模板市场、AI 任务拆解、好友监督/排行榜、日历双向同步、小组件</td><td>需账号、服务端与更高维护成本，V1 明确不做。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3.1 明确的非目标</h3>
+        <div class="grid-2">
+          <div class="card"><span class="k">Not in V1</span><h4>不做团队协作</h4><p>没有成员、分配、评论、共享清单、审批或项目管理视图（看板、甘特图、工时表）。</p></div>
+          <div class="card"><span class="k">Not in V1</span><h4>不做账号与云同步</h4><p>无注册登录、无云端存储、无多端实时同步；为未来同步仅预留 UUID 与更新时间字段。</p></div>
+          <div class="card"><span class="k">Not in V1</span><h4>不做游戏化与社交</h4><p>没有积分商城、虚拟宠物、排行榜、好友监督或分享海报；成就感来自真实的完成与回看。</p></div>
+          <div class="card"><span class="k">Not in V1</span><h4>不做 AI 与自动化平台</h4><p>不接入大模型、不做自然语言解析、不做复杂规则引擎与第三方插件系统。</p></div>
+        </div>
+
+        <h3>3.2 版本发布门禁</h3>
+        <ul class="checklist">
+          <li class="ok">P0 清单全部通过验收，且无阻断级缺陷（崩溃、数据丢失、计时错误）。</li>
+          <li class="ok">断网环境下可完成安装、首次引导、新建任务、完成专注、完成打卡、重启恢复的全部流程。</li>
+          <li class="ok">计时器在锁屏、休眠、切后台与退出重开场景下与真实时间一致，误差不超过 1 秒。</li>
+          <li class="ok">Windows 10 / 11（x64）完成一轮完整回归；NSIS 安装包可正常安装、启动与卸载，卸载默认保留用户数据。</li>
+        </ul>
+      </section>
+      <!-- 04 SPEC -->
+      <section id="spec">
+        <div class="sec-head"><span class="sec-no">04</span><h2>功能规格</h2></div>
+        <p class="lede">以下规则为 P0 的实现与验收依据。凡是涉及日期与时间的规则，除特别说明外，均以<b>用户设备当前本地时区</b>为准，并按本地日历日切分（00:00–23:59:59）。</p>
+
+        <h3 id="spec-today">4.1 今天：每日工作台</h3>
+        <p><b>定位：</b>应用默认首页，回答三个问题——今天要做什么、现在在专注什么、今天坚持了什么。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:20%">区域</th><th>内容与规则</th></tr></thead>
+            <tbody>
+              <tr><td><b>页头</b></td><td>按本地时间显示问候语（05:00–10:59 早上好；11:00–13:59 中午好；14:00–17:59 下午好；其余 晚上好），不要求用户填写昵称。下方显示「M 月 D 日 · 周X」。</td></tr>
+              <tr><td><b>三项进度</b></td><td>
+                <b>待办完成：</b>分母 = 计划日期 ≤ 今天且未完成的任务数 + 今天已完成的任务数（无论其计划日期）；分子 = 其中今天完成的任务数。<br>
+                <b>专注：</b>今天状态为「完成」的专注会话轮数，以及其实际时长之和（分钟，向下取整显示）。进行中、已暂停、已放弃的会话不计入。<br>
+                <b>打卡：</b>分子 = 今天已打卡的「今日应打卡习惯」数；分母 = 今天应打卡的活跃习惯数（按计划规则判断）。
+              </td></tr>
+              <tr><td><b>今日待办</b></td><td>集合 = 计划日期 ≤ 今天且未完成的任务 + 今天完成的任务。<br>
+                排序：① 计划日期早于今天的未完成任务置顶，显示「顺延 N 天」；② 其余未完成按优先级（高 → 中 → 低 → 无）再按创建时间升序；③ 今日已完成任务收进底部折叠区「已完成 · N 项」，默认折叠。<br>
+                列表顶部提供内联输入框，回车即以「计划日期 = 今天」新建任务；空内容不提交，超长时在输入框下方提示。</td></tr>
+              <tr><td><b>今日打卡</b></td><td>只展示今天应打卡的活跃习惯。未打卡在前、已打卡在后；每项包含打卡按钮、名称、当前连续天数，以及来源标记（「专注完成」或「手动打卡」）。开启「专注打卡」且今日未打卡的习惯显示开始按钮。所有习惯都打完后，区域底部显示一句轻量完成文案，不弹出庆祝动画。</td></tr>
+              <tr><td><b>今日专注卡</b></td><td>位于右侧上下文面板。<b>空闲：</b>显示「自由专注」与「查看专注」入口。<b>专注/休息进行中或暂停：</b>显示倒计时环、来源名称（任务/习惯标题，或「自由专注」）、当前阶段与「暂停/继续」「进入专注视图」；休息中还提供「跳过休息」。</td></tr>
+              <tr><td><b>空状态</b></td><td>无待办时展示「今天还没有安排。写下第一件事，或者先专注 25 分钟。」并提供「添加任务」「自由专注」；无习惯时展示「还没有习惯。从一件小事开始。」并引导新建习惯。空状态不使用虚假示例数据。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>窗口宽度适配</h4>
+        <ul class="tight">
+          <li>窗口宽度 ≥ 1040px：左侧导航 + 中间主区 + 右侧上下文面板三栏并排，默认窗口 1180 × 760，最小 960 × 620。</li>
+          <li>窗口宽度 &lt; 1040px：右侧面板收起为顶部「专注条 + 打卡折叠条」，不隐藏在二级菜单里；左侧导航可折叠为图标栏。</li>
+          <li>不提供移动端布局；窗口缩放至最小尺寸时所有主要操作仍可触达，不出现横向滚动条。</li>
+        </ul>
+
+        <h3 id="spec-todo">4.2 待办：把今天要做的事放进来</h3>
+        <h4>4.2.1 任务字段</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:16%">字段</th><th style="width:12%">必填</th><th>规则</th></tr></thead>
+            <tbody>
+              <tr><td><b>标题</b></td><td>是</td><td>去除首尾空白后 1–120 个字符；不允许仅空白。列表单行省略，悬停显示全文。</td></tr>
+              <tr><td><b>备注</b></td><td>否</td><td>纯文本，≤ 5000 字符；编辑时最多保留换行，不解析 Markdown。</td></tr>
+              <tr><td><b>计划日期</b></td><td>否</td><td>本地日期（不含时刻），可为空。空 = 留在收集箱；≤ 今天 = 进入今天；&gt; 今天 = 进入计划。</td></tr>
+              <tr><td><b>优先级</b></td><td>否</td><td>无（默认）/ 低 / 中 / 高。仅用于排序与视觉标记，不产生截止提醒。</td></tr>
+              <tr><td><b>状态</b></td><td>自动</td><td>未完成 / 已完成。完成时写入 <code>completedAt</code>；恢复时清空。<code>planDate</code> 保持不变。</td></tr>
+              <tr><td><b>实际专注</b></td><td>自动</td><td>由关联的「已完成」专注会话累计得出，不在任务表冗余存储；放弃与进行中的会话不计入。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.2.2 智能清单</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:15%">清单</th><th style="width:38%">包含规则</th><th>排序与操作</th></tr></thead>
+            <tbody>
+              <tr><td><b>收集箱</b></td><td>未完成且计划日期为空的任务。</td><td>按创建时间倒序。快速添加只输入标题，亦可展开日期与备注。</td></tr>
+              <tr><td><b>今天</b></td><td>与「今天」页的今日待办集合一致。</td><td>同 4.1；提供与首页一致的行内操作。</td></tr>
+              <tr><td><b>计划</b></td><td>未完成且计划日期晚于今天的任务。</td><td>按日期升序分组（如「明天 · 12/30」「周五 · 01/02」），同日按优先级与创建时间。</td></tr>
+              <tr><td><b>已完成</b></td><td>所有已完成任务。</td><td>按完成时间倒序，每次加载 50 条；支持恢复到未完成。删除与恢复均即时生效，无二次确认（删除除外）。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.2.3 操作与边界</h4>
+        <ul class="tight">
+          <li><b>新建：</b>清单页顶部提供输入框。在「收集箱」回车 → 计划日期为空；在「今天」回车 → 计划日期为今天；在「计划」中新建需选择日期，或默认明天并打开日期选择器。</li>
+          <li><b>完成与恢复：</b>点击复选框立即完成，不弹确认；完成后条目从普通列表消失并进入「已完成」。当天误点可在「今天」底部折叠区或「已完成」清单恢复。</li>
+          <li><b>顺延：</b>未完成的过去计划任务不修改原计划日期，而是自动出现在今天并显示「顺延 N 天」（N = 今天 − 计划日期）；用户可在任务菜单中改期、移回收集箱或删除。任务不因顺延产生额外提醒或惩罚文案。</li>
+          <li><b>删除：</b>任务菜单选择删除后弹出确认：「删除后无法恢复，相关专注记录会保留，但不再关联此任务。」确认后物理删除任务；关联会话的 <code>sourceId</code> 置空并保留标题快照。</li>
+          <li><b>创建入口：</b>除清单页外，全局快速收集快捷键呼出浮窗，只填标题后回车进入收集箱；浮窗不打断当前窗口与专注计时。</li>
+          <li><b>P0 不支持：</b>子任务、标签、附件、提醒时间、重复规则、手动拖拽排序、全文搜索。默认排序规则即可覆盖日常使用。</li>
+        </ul>
+
+        <h3 id="spec-focus">4.3 专注：让开始变得容易，让计时值得信任</h3>
+        <p><b>定位：</b>基于番茄工作法的桌面计时器。它既可以服务一个具体任务、一个习惯，也可以是一次自由专注；核心要求是<b>计时准确、状态可恢复、不打断用户</b>。</p>
+
+        <h4>4.3.1 阶段、参数与默认值</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">参数</th><th style="width:14%">默认值</th><th style="width:16%">可调范围</th><th>规则</th></tr></thead>
+            <tbody>
+              <tr><td><b>专注时长</b></td><td>25 分钟</td><td>5–120 分钟整数</td><td>一个专注会话的计划时长；会话开始后固定，不因中途改设置而变化。</td></tr>
+              <tr><td><b>短休时长</b></td><td>5 分钟</td><td>1–60 分钟整数</td><td>普通专注轮次后的休息时长。</td></tr>
+              <tr><td><b>长休时长</b></td><td>15 分钟</td><td>1–90 分钟整数</td><td>每完成 N 轮专注后的休息时长。</td></tr>
+              <tr><td><b>长休间隔 N</b></td><td>4 轮</td><td>2–8 轮整数</td><td>当前循环内完成 N 轮专注后，下一次休息为长休。</td></tr>
+              <tr><td><b>提示音</b></td><td>开 · 清脆铃</td><td>关 / 3 种内置音</td><td>专注与休息结束时播放；不提供自定义音频文件（P1）。</td></tr>
+              <tr><td><b>系统通知</b></td><td>开</td><td>开 / 关</td><td>每轮结束发出一条系统通知；关闭后仍发出应用内提示。</td></tr>
+              <tr><td><b>自动开始休息</b></td><td>关</td><td>开 / 关（P1）</td><td>专注完成后自动进入建议的休息阶段。</td></tr>
+              <tr><td><b>每日目标</b></td><td>4 轮</td><td>P0 固定 4 轮；P1 支持 1–12 轮</td><td>P0 仅作为首页进度展示；不在未完成时催促或惩罚。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.3.2 专注来源与开始方式</h4>
+        <div class="grid-3">
+          <div class="card tint-tomato"><span class="k">来源 A</span><h4>任务专注</h4><p>任务行的「开始专注」。会话绑定 <code>sourceType=task</code> 与任务 ID；计时器、专注视图、通知和记录均显示任务标题。完成后时长回写到该任务。</p></div>
+          <div class="card tint-leaf"><span class="k">来源 B</span><h4>习惯专注</h4><p>开启「专注打卡」的习惯卡片上的开始按钮，绑定 <code>sourceType=habit</code>。完成一轮即自动完成该习惯当日的打卡。</p></div>
+          <div class="card tint-amber"><span class="k">来源 C</span><h4>自由专注</h4><p>在专注页或今日专注卡空状态点击「自由专注」，不绑定任何对象；完成后只累计个人专注记录。</p></div>
+        </div>
+        <ul class="tight">
+          <li>同一时刻只允许一个进行中或暂停中的会话，包括休息阶段。已有活跃会话时，开始新的专注不生效，提示「当前已有进行中的专注，请先完成或放弃」。</li>
+          <li>同一任务可被多次专注，每次独立形成一条会话记录；任务实际专注时长为该任务所有「已完成」会话时长之和。</li>
+          <li>从习惯开始专注时，沿用当前设置的专注时长，不在开始弹窗中二次询问；用户可先在专注页调整时长。</li>
+          <li>专注进行中仍可完成、编辑或删除对应任务/习惯：任务完成不打断计时；删除对象时确认文案需说明「正在进行的专注会继续计时，但完成后不再关联该对象」。</li>
+        </ul>
+
+        <h4>4.3.3 状态机</h4>
+        <div class="states" aria-label="计时状态">
+          <span class="state">空闲 idle</span><span class="sep">⇄</span>
+          <span class="state on">专注中 / 专注暂停</span><span class="sep">→</span>
+          <span class="state rest">短休 / 长休 中或暂停</span><span class="sep">→</span>
+          <span class="state">空闲 idle</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">当前状态</th><th style="width:27%">触发</th><th>结果与副作用</th></tr></thead>
+            <tbody>
+              <tr><td><b>空闲</b></td><td>开始专注（任务 / 习惯 / 自由）</td><td>进入「专注中」，写入开始时间、计划时长与结束时间戳 <code>endAt</code>。若当前循环已完成 N 轮但尚未长休，视为跳过待执行的长休：循环计数先归零再开始。</td></tr>
+              <tr><td><b>专注中</b></td><td>暂停</td><td>进入「专注暂停」，保存剩余毫秒数，不再推进倒计时。</td></tr>
+              <tr><td><b>专注暂停</b></td><td>继续</td><td>回到「专注中」，以剩余时长重算 <code>endAt</code>。</td></tr>
+              <tr><td><b>专注中 / 暂停</b></td><td>放弃（需二次确认）</td><td>回到空闲。记录一条状态为「已放弃」的会话（保留已发生的专注秒数用于记录展示），<b>不计入</b>今日统计、目标与任务专注时长；当前循环计数不变。</td></tr>
+              <tr><td><b>专注中</b></td><td>到达 <code>endAt</code></td><td>记录状态为「已完成」的会话；循环计数 +1；触发结束提示音、系统通知与完成结算；进入空闲（实际休息由用户手动开始）。</td></tr>
+              <tr><td><b>空闲</b></td><td>开始休息（短休 / 长休）</td><td>进入对应的休息状态。循环计数 ≥ N 时只提供长休；否则只提供短休。长休开始前不清零，长休结束或跳过后清零。</td></tr>
+              <tr><td><b>休息中</b></td><td>暂停 / 继续</td><td>规则同专注阶段；休息暂停不产生完成或放弃记录。</td></tr>
+              <tr><td><b>休息中 / 暂停</b></td><td>跳过休息</td><td>立即回到空闲。若跳过的是长休，循环计数归零；短休不改变计数，不记录为会话。</td></tr>
+              <tr><td><b>休息中</b></td><td>到达 <code>endAt</code></td><td>发出提示音与通知，进入空闲；长休结束则循环计数归零。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout amber"><b>时间计算原则</b><p>倒计时不依赖 <code>setInterval</code> 累减。进行中始终以 <code>endAt − 当前时间</code> 计算剩余时间；暂停时冻结剩余毫秒数。系统休眠唤醒、切换系统时间后，以最新系统时间为准并立即重算界面；普通休眠唤醒后计时应与真实经过时间一致。</p></div>
+
+        <h4>4.3.4 开始、专注视图与完成结算</h4>
+        <ul class="tight">
+          <li><b>开始反馈：</b>点击开始后无需额外确认，直接进入「专注中」；若窗口处于「今天」页，右侧专注卡立即切换为倒计时环，托盘出现当前剩余时间。</li>
+          <li><b>专注视图：</b>全窗口沉浸界面，隐藏侧栏与模块导航，仅保留大号倒计时环、来源标题（无来源显示「自由专注」）、阶段标签（专注 / 短休 / 长休）、轮次进度（如「第 2 / 4 轮」）、暂停/继续、放弃、收起按钮。背景使用深林绿，不使用高频闪烁或持续缩放动画；开启系统「减少动态效果」时移除呼吸动效。</li>
+          <li><b>完成结算：</b>专注完成后，若主窗口可见则展示应用内结算卡片；若窗口隐藏或未聚焦，则发系统通知，点击通知打开结算卡片。<br>
+            · <b>任务来源：</b>展示「专注完成 · 25 分钟」与任务标题，提供「完成任务」与「还差一点」两个选择；选择完成任务会立即将任务置为已完成，两项选择均会关闭结算卡片并回到空闲。<br>
+            · <b>习惯来源：</b>展示「已为『习惯名』完成今日打卡」与连续天数；若该习惯当日无需打卡或已被归档，则仅记录专注时长并提示未打卡原因。<br>
+            · <b>自由专注：</b>展示本次时长、今日累计轮数与分钟数。<br>
+            结算卡片同时显示下一步休息建议（短休或长休的时长）；用户可点击「开始休息」或直接关闭，不强制。</li>
+          <li><b>结束提示：</b>每轮结束播放一次提示音（首选内置铃声，播放时长 ≤ 3 秒）并发送一条系统通知。连续休息结束仅提示一次，不循环催促。</li>
+          <li><b>托盘行为：</b>主窗口关闭按钮默认隐藏到托盘而非退出；首次发生时有气泡/通知说明「时屿会继续在托盘中计时」。托盘图标在专注进行中显示番茄红点或进度环；悬停提示「专注中 · 17:42 · 任务标题」。</li>
+          <li><b>退出与崩溃恢复：</b>通过托盘「退出」且存在专注中/暂停会话时，弹出确认「当前专注尚未结束，退出将中断本轮且不计入记录」；确认后会话标记为已放弃并退出。应用异常退出或系统重启后，重新启动时：<br>
+            · 若之前为「专注中」且 <code>now &lt; endAt</code>：自动恢复为专注中，剩余时间按 <code>endAt − now</code> 计算。<br>
+            · 若之前为「专注中」且 <code>now ≥ endAt</code>：按 <code>endAt</code> 标记为已完成，在启动后展示一次「上一轮专注已完成」提示；任务只回写时长，不自动完成；习惯来源按其计划日期（<code>endAt</code> 所在本地日）补记自动打卡。<br>
+            · 若之前为「专注暂停」：恢复为暂停状态并保留剩余时间，等待用户继续或放弃。<br>
+            · 休息阶段异常退出则直接丢弃，不补偿休息。</li>
+          <li><b>专注记录：</b>专注页下方按时间倒序列出今日会话：来源标题或「自由专注」、完成时间、实际时长、状态（已完成 / 已放弃）。已放弃记录以弱化样式显示，并标注「不计入统计」。</li>
+        </ul>
+
+        <h3 id="spec-habit">4.4 打卡：让坚持可见，而不是制造焦虑</h3>
+        <p><b>定位：</b>管理需要长期重复的「小习惯」。它比待办更轻：不需要写备注、排优先级或拆步骤；只需要在约定的日子出现，点一下，或者用一轮专注完成它。</p>
+
+        <h4>4.4.1 习惯字段</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:16%">字段</th><th style="width:12%">必填</th><th>规则</th></tr></thead>
+            <tbody>
+              <tr><td><b>名称</b></td><td>是</td><td>去除首尾空白后 1–30 个字符，不允许仅空白；允许同名习惯，但新建时若与活跃习惯重名，在输入框下方给出非阻断提示「已有同名习惯」。</td></tr>
+              <tr><td><b>图标与颜色</b></td><td>是</td><td>从内置 12 个线性图标与 6 种主题色中单选；新建时默认选中第一个可用组合，用户可一键更换。</td></tr>
+              <tr><td><b>打卡计划</b></td><td>是</td><td>P0 支持「每天」或「每周指定日」（周一至周日至少选 1 天）。默认「每天」。修改计划时提示：历史连续天数将按新计划重新计算。</td></tr>
+              <tr><td><b>专注打卡</b></td><td>否</td><td>开关，默认关闭。开启后，该习惯的卡片出现开始专注按钮；完成一轮绑定该习惯的专注即自动完成当日打卡。</td></tr>
+              <tr><td><b>每日提醒</b></td><td>否</td><td>默认关闭；开启后设置本地时间 <code>HH:mm</code>。每个习惯每天最多提醒一次。</td></tr>
+              <tr><td><b>状态</b></td><td>自动</td><td>活跃 / 已归档。归档保留全部历史打卡与统计，不删除数据；归档习惯不再出现在「今天」「打卡」主列表，也不触发提醒，可在「已归档」中恢复。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.4.2 今日应打卡与打卡规则</h4>
+        <ul class="tight">
+          <li><b>今日应打卡：</b>活跃习惯中，计划为「每天」或包含今天星期几的习惯。仅应打卡习惯计入今日完成度分母，休息日习惯在打卡页单独归入「今天休息」，不显示打卡按钮，也不计入连续天数与完成率分母。</li>
+          <li><b>打卡：</b>点击打卡按钮即完成打卡，写入本地日期 <code>localDate</code>（YYYY-MM-DD）、时间戳与来源（手动 / 专注）。同一习惯同一天最多一条记录（唯一约束）。</li>
+          <li><b>撤销：</b>仅允许撤销「今天」的打卡，再次点击已打卡按钮即可撤销，不弹确认；昨天及更早的记录不可撤销或修改。撤销自动打卡后不会自动重新打勾，用户可手动补打。P0 不支持为过去日期补卡。</li>
+          <li><b>专注打卡：</b>绑定习惯的专注会话状态变为「已完成」时，若该习惯仍活跃且完成时刻所在的本地日期属于其打卡计划，则自动写入或保留当日打卡：已有手动打卡则保留手动记录；无记录则新建来源为「专注」的打卡并关联该会话 ID。若习惯已归档、已删除或当日无需打卡，则只保留本次专注记录，不产生打卡，并在结算卡片说明原因。</li>
+          <li><b>跨零点会话：</b>自动打卡归入「会话完成时刻」所在的本地日期，而非开始日期。若开始日与完成日计划不同，按完成日判断是否需要打卡。</li>
+          <li><b>时间变更：</b>打卡归属始终以写入时的本地日期字符串为准；用户手动修改系统日期或跨时区旅行不会重算历史记录。若系统日期回拨导致今天已存在记录，界面显示为已打卡。</li>
+          <li><b>反馈：</b>手动打卡时，打卡按钮播放一次轻量「盖章」动效（约 250ms）并立即更新连续天数与进度；不弹窗、不播放音效、不出现全屏庆祝。系统开启「减少动态效果」时仅做状态切换。</li>
+        </ul>
+
+        <h4>4.4.3 连续天数与完成率的计算口径</h4>
+        <div class="callout leaf"><b>统一定义，避免歧义</b>
+          <p><b>计划日：</b>按习惯当前打卡计划，在对应日期上应打卡的日子。<br>
+          <b>当前连续：</b>从「今天或今天之前最近的一个计划日」开始向前逐日检查；若最近计划日是今天且今天尚未打卡，则从上一个计划日开始计算，今天未打卡不提前中断连续。遇到第一个未打卡的计划日即停止，连续值为此前连续打卡的计划日数量。无历史计划日或最近计划日未打卡（且非今天）时为 0。<br>
+          <b>最长连续：</b>历史上所有连续已打卡计划日区间的最大长度；未打卡的今天不计入，也不打断既有最长值。<br>
+          <b>月完成率：</b>所选自然月内，已打卡的计划日数 ÷ 截至今天（过去月份取整月）已到期的计划日数；分母为 0 时显示「—」。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>示例（每天打卡）</th><th style="width:20%">今天状态</th><th style="width:18%">当前连续</th><th>解释</th></tr></thead>
+            <tbody>
+              <tr><td>周一、周二已打卡，周三（今天）未打卡</td><td>未打卡</td><td class="num">2 天</td><td>今天尚未结束，不提前中断；今天结束仍未打卡，周四显示连续归零。</td></tr>
+              <tr><td>周一、周二已打卡，周三已打卡</td><td>已打卡</td><td class="num">3 天</td><td>今天计入连续。</td></tr>
+              <tr><td>周一已打卡，周二漏打，周三已打卡</td><td>已打卡</td><td class="num">1 天</td><td>从今天向前遇到周二未打卡即停止；最长连续仍为 1。</td></tr>
+              <tr><td>计划为周一、三、五；周一已打卡，周二（今天）为休息日</td><td>无需打卡</td><td class="num">1 天</td><td>今天不是计划日，最近计划日为周一且已打卡，连续保持。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.4.4 打卡页与习惯详情</h4>
+        <ul class="tight">
+          <li><b>打卡页：</b>顶部为「新建习惯」；下方分区展示「今天 · 待打卡 / 已打卡」与「今天休息」。每个习惯卡片显示图标、名称、打卡按钮、当前连续天数、计划说明与专注打卡标识；开启专注打卡且今天应打卡、尚未打卡时，按钮旁显示开始专注入口。</li>
+          <li><b>习惯详情：</b>点击习惯名称进入。头部显示名称、计划说明、连续天数、最长连续、本月完成率；中部为月历，可切换查看历史月份（不能翻到未来月份）。日期状态：已打卡（实心主题色）、未打卡的计划日（浅色圆点）、非计划日（空白）、今天（描边强调）。</li>
+          <li><b>月历交互：</b>P0 中月历仅用于查看，点击历史日期不修改数据；打卡与撤销只在今天操作。专注来源的打卡在日期详情中标记「专注完成」。</li>
+          <li><b>编辑、归档与删除：</b>详情页提供编辑、归档与删除。删除确认文案：「删除后该习惯的全部打卡记录将一并删除且无法恢复；相关专注记录会保留但不再关联此习惯。」确认后删除习惯与打卡记录，关联专注会话 <code>sourceId</code> 置空并保留标题快照。</li>
+          <li><b>提醒：</b>应用运行期间（含仅在托盘）到达提醒时间且习惯当日应打卡、尚未打卡时，发送一条系统通知，点击通知打开应用并定位到该习惯所在打卡页。每天每个习惯最多一次；应用未运行时不补发；设备休眠错过提醒，唤醒后若仍为同一本地日且未打卡则补发一次，否则跳过。</li>
+          <li><b>P0 不支持：</b>每周 N 次、补卡、数量累计、计时累计打卡、打卡备注、休息日豁免、习惯分组。</li>
+        </ul>
+
+        <h3 id="spec-settings">4.5 设置、系统集成与首次启动</h3>
+        <h4>4.5.1 设置页</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">分组</th><th>设置项</th></tr></thead>
+            <tbody>
+              <tr><td><b>专注</b></td><td>专注时长（5–120 分钟）、短休时长（1–60 分钟）、长休时长（1–90 分钟）、长休间隔（2–8 轮）、每日专注目标（1–12 轮）、提示音选择与开关、系统通知开关。每项修改即时生效并持久化；当前进行中的会话沿用开始时参数。</td></tr>
+              <tr><td><b>外观</b></td><td>主题：跟随系统（默认）/ 浅色 / 深色。切换后所有窗口、托盘图标对比度与专注视图同步更新。</td></tr>
+              <tr><td><b>快捷键</b></td><td>展示全局快速收集快捷键与常用应用内快捷键；P0 允许开关全局快速收集（默认开启），不支持自定义改键（P1）。若注册全局快捷键失败（被其他应用占用），显示「快捷键被占用，可在此关闭后使用应用内新建」。</td></tr>
+              <tr><td><b>数据</b></td><td>显示数据存储位置并可一键打开数据文件夹；「导出备份」生成 JSON 文件；「清空所有数据」需连续两次确认，确认后删除全部任务、习惯、打卡、专注记录并恢复默认设置，回到首次启动状态。</td></tr>
+              <tr><td><b>关于</b></td><td>应用版本、开源许可、反馈入口文案（P0 不内置联网反馈，仅展示说明）。不进行自动更新检查（P2）。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.5.2 首次启动引导</h4>
+        <div class="flow">
+          <div class="node"><b>01 欢迎</b><span>一句话说明「待办 · 专注 · 打卡」与本地存储承诺，按钮：开始设置 / 直接进入。</span></div>
+          <div class="arrow">→</div>
+          <div class="node accent"><b>02 选择节奏</b><span>二选一预设：经典番茄 25 / 5 / 15，或深度工作 50 / 10 / 20；可稍后在设置修改。</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>03 第一件小事（可跳过）</b><span>可选新建一个习惯或一条今日待办，也可跳过；不预置任何虚假示例数据。</span></div>
+          <div class="arrow">→</div>
+          <div class="node leaf"><b>04 进入今天</b><span>落在今天页空状态，展示添加任务与自由专注入口。</span></div>
+        </div>
+        <p class="small muted">Windows 上系统通知通过 Electron <code>Notification</code> 发送，首次启动不弹出权限请求；专注结束与休息结束默认通知，习惯每日提醒默认关闭且每个习惯每天最多提醒一次。系统通知被关闭或不可用时，应用内结算卡、Toast 与托盘倒计时仍正常工作。</p>
+
+        <h4>4.5.3 桌面系统行为与快捷键</h4>
+        <ul class="tight">
+          <li><b>单实例：</b>再次启动应用时不打开第二个进程，而是唤起并聚焦已有主窗口。</li>
+          <li><b>窗口记忆：</b>记住上次窗口尺寸、位置与最大化状态；若上次位置已超出当前可用屏幕区域，则居中显示并恢复默认尺寸。</li>
+          <li><b>托盘常驻：</b>应用运行期间托盘图标始终存在；主窗口关闭时隐藏到托盘；Windows 再次启动应用、点击托盘图标或通过托盘菜单「打开时屿」时恢复主窗口。托盘菜单随计时状态动态显示暂停/继续、放弃专注/跳过休息、剩余时间提示。</li>
+          <li><b>安装与卸载：</b>Windows 提供 NSIS 安装包（x64，非一键安装，可修改安装目录，创建桌面与开始菜单「时屿」快捷方式）；卸载默认保留用户数据目录，不删除本地数据。</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:30%">快捷键</th><th style="width:18%">范围</th><th>行为</th></tr></thead>
+            <tbody>
+              <tr><td><span class="kbd">Ctrl + Shift + Space</span></td><td>全局（Windows）</td><td>显示/隐藏快速收集浮窗，不打断当前应用与专注计时；若快捷键被系统或其他应用占用，设置页显示注册失败提示并说明降级方式。</td></tr>
+              <tr><td><span class="kbd">Ctrl + N</span></td><td>应用内（非输入状态）</td><td>在当前清单聚焦新建输入框；在专注页无操作。</td></tr>
+              <tr><td><span class="kbd">Ctrl + 1 / 2 / 3 / 4</span></td><td>应用内</td><td>切换今天 / 待办 / 专注 / 打卡。</td></tr>
+              <tr><td><span class="kbd">Space</span></td><td>专注视图</td><td>暂停或继续当前计时。</td></tr>
+              <tr><td><span class="kbd">Esc</span></td><td>浮窗、弹层、专注视图</td><td>关闭当前浮层或退出专注视图；退出专注视图不放弃计时。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>4.5.4 导出备份格式（P0 仅导出）</h4>
+        <p>导出为 UTF-8 JSON 文件，默认文件名 <code>shiyu-backup-YYYYMMDD-HHmm.json</code>，由系统保存对话框选择位置。实际结构包含：<code>schemaVersion</code>（当前为 1）、<code>exportedAt</code>、<code>app</code>（固定为「时屿」）、<code>tasks</code>、<code>habits</code>（<code>weekdays</code> 已解析为数组）、<code>checkins</code>、<code>focusSessions</code>、<code>settings</code>。导出不包含进行中的计时状态；导出期间不阻塞界面。P1 导入时需校验版本与字段完整性，提供「合并」或「替换」两种模式，校验失败不得修改现有数据。</p>
+
+        <h4>4.5.5 关键异常与边界文案</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">场景</th><th style="width:32%">系统行为</th><th>用户可见反馈</th></tr></thead>
+            <tbody>
+              <tr><td>数据库写入失败（磁盘满 / 无权限）</td><td>回滚当前事务，保持内存状态与界面不丢；提供重试。</td><td>顶部错误条：「保存失败，改动尚未写入磁盘。请检查磁盘空间或权限后重试。」</td></tr>
+              <tr><td>系统通知权限被拒绝</td><td>继续使用应用内结算卡片、Toast 与托盘倒计时。</td><td>设置页与首次拒绝后提示：「系统通知未开启，仍会在应用内和托盘提醒你。」</td></tr>
+              <tr><td>全局快捷键注册失败</td><td>应用内快速新建仍可用。</td><td>设置页说明快捷键被占用，可关闭全局快捷键开关。</td></tr>
+              <tr><td>输入非法时长 / 名称超长</td><td>阻止保存，保留用户输入。</td><td>字段下方即时校验文案，说明合法范围。</td></tr>
+              <tr><td>系统时间被向前大幅调整</td><td>进行中的专注按新的系统时间立即结算，不重复结算。</td><td>正常进入完成结算；不弹出异常指责文案。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <!-- 05 FLOWS -->
+      <section id="flows">
+        <div class="sec-head"><span class="sec-no">05</span><h2>关键流程</h2></div>
+        <p class="lede">以下三条流程覆盖 MVP 的主要用户旅程，也是可用性测试与验收脚本的基础。</p>
+
+        <h3>5.1 首次启动 → 第一轮专注完成</h3>
+        <div class="flow">
+          <div class="node"><b>启动引导</b><span>欢迎页 → 选择「经典番茄 25/5」→ 跳过示例创建 → 进入今天空状态</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>写下第一件事</b><span>在今日待办输入「完成周报」并回车；任务进入今天列表</span></div>
+          <div class="arrow">→</div>
+          <div class="node accent"><b>一键开始专注</b><span>点击任务行「开始专注」；首次请求通知权限但不阻塞计时；右侧计时环启动、托盘显示 25:00</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>进入专注视图</b><span>点击计时卡进入沉浸视图；可暂停、放弃或 Esc 退出视图但保持计时</span></div>
+          <div class="arrow">→</div>
+          <div class="node leaf"><b>完成与结算</b><span>铃响与通知 → 结算卡选择「完成任务」→ 今日待办 +1、专注 1 轮 / 25 分钟 → 可开始 5 分钟短休</span></div>
+        </div>
+        <p class="small muted"><b>验收要点：</b>从空状态到开始计时不超过 3 次主要操作；完成结算后，任务、今日进度与专注记录三处数据同时更新且一致。</p>
+
+        <h3>5.2 用一轮专注完成习惯打卡</h3>
+        <div class="flow">
+          <div class="node"><b>创建「专注打卡」习惯</b><span>新建习惯「睡前阅读」，每天，开启「专注打卡」，可选提醒 21:30</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>到点提醒</b><span>21:30 尚未打卡且在打卡计划内 → 系统通知一次；点击通知打开打卡页</span></div>
+          <div class="arrow">→</div>
+          <div class="node accent"><b>从习惯开始专注</b><span>点击习惯卡片开始按钮 → 绑定该习惯的专注开始，时长取当前预设（如 25 分钟）</span></div>
+          <div class="arrow">→</div>
+          <div class="node leaf"><b>自动打卡</b><span>专注完成 → 写入当日打卡，来源「专注」；连续天数 +1；结算卡提示打卡成功</span></div>
+        </div>
+        <p class="small muted"><b>异常分支：</b>若用户在专注完成前手动打了卡，完成时保留手动记录、不重复写入；若用户在专注中途归档或删除了习惯，专注仍可完成，但不产生打卡，结算卡说明原因。用户当天可在打卡详情中撤销自动打卡，专注记录不受影响。</p>
+
+        <h3>5.3 普通的一天：收集、推进、回看</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:14%">时段</th><th style="width:28%">用户动作</th><th>系统响应与缝合点</th></tr></thead>
+            <tbody>
+              <tr><td><b>上午 · 规划</b></td><td>打开时屿，浏览收集箱，把 3 件任务改为今天，设定 1 件高优先级。</td><td>今天页展示待办总数与优先级排序；收集箱相应减少。</td></tr>
+              <tr><td><b>工作中 · 收集</b></td><td>正在开会时想到一件事，按全局快捷键输入标题回车。</td><td>快速收集浮窗关闭，任务进入收集箱，不打断当前专注或其他应用。</td></tr>
+              <tr><td><b>上午 · 深度工作</b></td><td>对高优先级任务连续完成 2 轮专注，中间休息 5 分钟。</td><td>任务累计 50 分钟专注；循环计数达到 2；每轮结束有铃声、通知与结算。</td></tr>
+              <tr><td><b>午间 · 休息</b></td><td>暂离电脑，窗口隐藏在托盘。</td><td>无计时运行；托盘常驻，不弹出打扰内容。</td></tr>
+              <tr><td><b>下午 · 推进</b></td><td>完成第 3、4 轮专注后，结算卡提示长休 15 分钟。</td><td>循环计数达到 4；短休选项收起，只建议长休；开始并结束长休后计数归零。</td></tr>
+              <tr><td><b>晚上 · 收尾</b></td><td>查看今天页三项进度；完成当日习惯打卡；关闭主窗口。</td><td>今日汇总即时准确；今天页显示完成文案；应用继续驻留托盘。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <!-- 06 DATA -->
+      <section id="data">
+        <div class="sec-head"><span class="sec-no">06</span><h2>数据模型</h2></div>
+        <p class="lede">本地存储使用 SQLite（WAL 模式）。核心原则：<b>用稳定 ID 关联三个模块、用快照保留历史可读性、用约束保证规则不被破坏</b>。所有表均含创建与更新时间戳，时间戳统一存 UTC ISO 8601，日期与计划时间存本地语义字符串。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:15%">实体 / 表</th><th style="width:42%">关键字段</th><th>约束与说明</th></tr></thead>
+            <tbody>
+              <tr><td><b>tasks</b><br><span class="small muted">待办任务</span></td><td><code>id</code> UUID · <code>title</code> TEXT · <code>note</code> TEXT · <code>plan_date</code> DATE NULL · <code>priority</code> 0–3 · <code>status</code> todo/done · <code>completed_at</code> TIMESTAMP NULL · <code>created_at</code> · <code>updated_at</code></td><td><code>title</code> 非空；<code>status=done</code> 时 <code>completed_at</code> 必填，否则必为空；索引 <code>(status, plan_date)</code>、<code>(completed_at)</code>。删除为物理删除，无软删除。</td></tr>
+              <tr><td><b>habits</b><br><span class="small muted">习惯定义</span></td><td><code>id</code> UUID · <code>name</code> TEXT · <code>icon</code> · <code>color</code> · <code>schedule_type</code> daily/weekdays · <code>weekdays</code> JSON 数组（1=周一…7=周日） · <code>focus_enabled</code> BOOLEAN · <code>reminder_time</code> HH:mm NULL · <code>last_reminded_date</code> DATE NULL · <code>archived_at</code> TIMESTAMP NULL · <code>created_at</code> · <code>updated_at</code></td><td>当 <code>schedule_type=weekdays</code> 时 <code>weekdays</code> 为非空、去重、取值 1–7 的数组；归档即写入 <code>archived_at</code>，不删除；<code>last_reminded_date</code> 记录最近一次已发出每日提醒的本地日，保证每个习惯每天最多提醒一次。</td></tr>
+              <tr><td><b>habit_checkins</b><br><span class="small muted">打卡记录</span></td><td><code>id</code> UUID · <code>habit_id</code> FK · <code>local_date</code> DATE · <code>checked_at</code> TIMESTAMP · <code>source</code> manual/focus · <code>focus_session_id</code> UUID NULL</td><td><b>唯一约束</b> <code>(habit_id, local_date)</code>；外键习惯删除时级联删除；<code>source=focus</code> 时 <code>focus_session_id</code> 必填。撤销即物理删除该条记录。</td></tr>
+              <tr><td><b>focus_sessions</b><br><span class="small muted">专注会话（仅专注阶段）</span></td><td><code>id</code> UUID · <code>source_type</code> task/habit/free · <code>source_id</code> UUID NULL · <code>source_title_snapshot</code> TEXT · <code>started_at</code> · <code>ended_at</code> · <code>planned_seconds</code> INT · <code>actual_seconds</code> INT · <code>status</code> completed/aborted · <code>local_date</code> DATE NULL · <code>created_at</code></td><td>仅记录专注阶段，休息阶段不落库。<code>status=completed</code> 时 <code>local_date</code> 为完成时刻所在本地日，<code>actual_seconds=planned_seconds</code>；已放弃时 <code>local_date</code> 为空，只作展示。来源对象删除时 <code>source_id</code> 置空，快照保留；索引 <code>(source_type, source_id)</code>、<code>(status, local_date)</code>。</td></tr>
+              <tr><td><b>timer_state</b><br><span class="small muted">单行运行时状态</span></td><td><code>id=1</code> · <code>phase</code> idle/focus/short_break/long_break · <code>run_state</code> idle/running/paused · <code>session_id</code> NULL（开始专注时预生成会话 ID） · <code>source_type/source_id/source_title_snapshot</code> · <code>planned_seconds</code> · <code>started_at</code> · <code>end_at</code> NULL · <code>remaining_ms</code> NULL · <code>cycle_count</code> INT · <code>break_pending</code> BOOLEAN（默认 0，专注完成后待休息标记） · <code>updated_at</code></td><td>保证单实例计时与崩溃恢复。状态切换时原子写入；专注完成时以 <code>session_id</code> 幂等写入 <code>focus_sessions</code>，避免重启后重复结算。<code>cycle_count</code> 始终满足 <code>0 ≤ cycle_count ≤</code> 当前长休间隔 N（运行中修改 N 时，若计数超过新 N，按达到长休条件处理）。<code>break_pending=1</code> 表示刚完成专注、尚未开始/跳过休息：正常完成时置 1 驱动结算卡与今天页的「该休息了」状态；启动恢复结算时置 0，不要求补休；开始休息、跳过休息或直接开始新专注时清除。</td></tr>
+              <tr><td><b>app_settings</b><br><span class="small muted">单行设置</span></td><td><code>id=1</code> · <code>theme</code> · <code>focus_minutes</code> · <code>short_break_minutes</code> · <code>long_break_minutes</code> · <code>long_break_every</code> · <code>sound_enabled</code> · <code>sound_name</code> · <code>notifications_enabled</code> · <code>quick_capture_enabled</code> · <code>daily_goal_sessions</code> · <code>onboarded</code> BOOLEAN · <code>schema_version</code></td><td>每一字段在应用层校验范围；缺失字段按默认值补齐。专注设置变更不影响当前会话的 <code>planned_seconds</code>。<code>onboarded</code> 标记是否已完成首次引导，清空数据后重置为 0 并重新进入引导。</td></tr>
+              <tr><td><b>schema_version</b><br><span class="small muted">结构版本</span></td><td>保存在 <code>app_settings.schema_version</code>（当前为 1）</td><td>数据库结构版本管理；迁移前自动生成一份带时间戳的本地数据库备份，失败时回滚并保留原库。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.1 模块间关联与删除传播</h3>
+        <div class="flow">
+          <div class="node accent"><b>tasks.id</b><span>被 focus_sessions.source_id 引用（source_type=task）</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>删除任务</b><span>会话 source_id 置空；source_title_snapshot 保留；历史记录仍显示原标题</span></div>
+        </div>
+        <div class="flow">
+          <div class="node leaf"><b>habits.id</b><span>被 habit_checkins.habit_id、focus_sessions.source_id 引用</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>删除习惯</b><span>打卡记录级联删除；会话 source_id 置空、快照保留；归档不触发删除</span></div>
+        </div>
+        <div class="flow">
+          <div class="node"><b>habit_checkins</b><span>source=focus 时可追溯 focus_session_id</span></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>撤销打卡</b><span>仅删除打卡记录，不删除专注会话</span></div>
+        </div>
+
+        <h3>6.2 数据不变量（验收必测）</h3>
+        <ul class="tight">
+          <li>任意时刻 <code>timer_state</code> 最多只有一条活跃专注会话；完成结算必须幂等，同一 <code>session_id</code> 不会产生两条已完成记录。</li>
+          <li>任意习惯同一本地日至多一条打卡；<code>source=focus</code> 的打卡必须能对应到一条状态为 <code>completed</code> 且来源为该习惯的会话。</li>
+          <li>任务的「已专注分钟」只由 <code>focus_sessions</code> 中 <code>status=completed</code> 且来源为该任务的记录聚合；不得单独在 <code>tasks</code> 上累加可变字段导致不一致。</li>
+          <li>今日统计的三项数字与底层记录实时一致：完成/撤销任务、完成/放弃专注、打卡/撤销打卡后立即重算，不使用缓存旧值。</li>
+          <li>更换时区或系统时间不会改写既有记录的 <code>local_date</code>；跨日判断只与当时本地日期字符串比较。</li>
+        </ul>
+      </section>
+      <!-- 07 DESIGN -->
+      <section id="design">
+        <div class="sec-head"><span class="sec-no">07</span><h2>设计与交互规范</h2></div>
+        <p class="lede"><b>设计概念：一张暖纸书桌，和一颗安静的番茄。</b>界面不使用高饱和渐变、玻璃拟态或密集数据卡片；以暖纸底色、克制细边框与留白承托内容，让番茄红只出现在「开始、进行中、完成」这些真正需要被看见的地方。</p>
+
+        <h3>7.1 色彩系统</h3>
+        <div class="swatches">
+          <div class="swatch"><i style="background:#fbf8f2"></i><span><b>纸白 Paper</b><code>#FBF8F2</code> 主背景</span></div>
+          <div class="swatch"><i style="background:#f4efe5"></i><span><b>暖沙 Sand</b><code>#F4EFE5</code> 侧栏 / 分区</span></div>
+          <div class="swatch"><i style="background:#1d2822"></i><span><b>墨绿 Ink</b><code>#1D2822</code> 正文 / 专注视图</span></div>
+          <div class="swatch"><i style="background:#e2553c"></i><span><b>番茄红 Tomato</b><code>#E2553C</code> 主行动 / 进行中</span></div>
+          <div class="swatch"><i style="background:#3c6854"></i><span><b>苔绿 Moss</b><code>#3C6854</code> 完成 / 打卡</span></div>
+          <div class="swatch"><i style="background:#d99a32"></i><span><b>琥珀 Amber</b><code>#D99A32</code> 中优先级 / 提醒</span></div>
+          <div class="swatch"><i style="background:#e3ece5"></i><span><b>雾绿 Mist</b><code>#E3ECE5</code> 成功浅底</span></div>
+          <div class="swatch"><i style="background:#151d19"></i><span><b>夜墨 Night</b><code>#151D19</code> 暗色背景</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">语义</th><th>亮色</th><th>暗色</th><th style="width:34%">使用规则</th></tr></thead>
+            <tbody>
+              <tr><td><b>主行动 / 专注中</b></td><td>番茄红 <code>#E2553C</code></td><td><code>#FF6B52</code></td><td>每屏主要行动按钮最多一个；计时环进度、进行中状态、高优先级圆点。</td></tr>
+              <tr><td><b>完成 / 积极状态</b></td><td>苔绿 <code>#3C6854</code></td><td><code>#7FB89B</code></td><td>已打卡、已完成、成功提示；不与番茄红混用作装饰。</td></tr>
+              <tr><td><b>背景层级</b></td><td>纸白 / 暖沙 / 白卡片</td><td><code>#151D19</code> / <code>#1B2620</code> / <code>#223029</code></td><td>用底色与 1px 边框区分层级，阴影仅用于浮层。</td></tr>
+              <tr><td><b>文本</b></td><td>墨绿 / 次级 <code>#5D675F</code> / 弱 <code>#8A8F85</code></td><td><code>#F2EDE3</code> / <code>#B9C2B9</code> / <code>#8B978D</code></td><td>正文对比度 ≥ 7:1，次级文本 ≥ 4.5:1；禁用态使用透明度而非低对比浅灰。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.2 字体与排版</h3>
+        <div class="grid-3">
+          <div class="card"><span class="k">Display · 标题</span><h4>思源宋体 / 宋体栈</h4><p>页面主标题 28–32px，模块标题 18–20px，字重 600–700；带一点书卷气，用于营造「纸」的质感。</p></div>
+          <div class="card"><span class="k">Body · 正文</span><h4>苹方 / 微软雅黑 / 思源黑体</h4><p>正文 14–15px，行高 1.65–1.75；列表标题 14px 中等字重；辅助信息 12px。P0 使用系统字体栈，不内嵌字体文件。</p></div>
+          <div class="card"><span class="k">Data · 数字</span><h4>等宽数字 / DIN 风格</h4><p>倒计时使用 56–72px 等宽数字并开启 <code>tabular-nums</code>，避免数字跳动；统计与日期同样使用等宽数字。</p></div>
+        </div>
+        <p class="small muted">间距基于 4px 栅格：4 / 8 / 12 / 16 / 24 / 32 / 40。卡片圆角 12–16px，按钮圆角 10px，标签圆角 999px。内容区最大宽度不设硬上限，由三栏弹性布局决定。</p>
+
+        <h3>7.3 组件与状态</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">组件</th><th style="width:38%">规范</th><th>关键状态</th></tr></thead>
+            <tbody>
+              <tr><td><b>任务行</b></td><td>高 40–44px；左起：复选框（20px）→ 优先级圆点（可选）→ 标题 + 次行信息 → 悬停操作（开始专注、更多）。标题最多一行省略。</td><td>默认、悬停（浅暖底）、完成（删除线 + 苔绿勾）、顺延（「顺延 N 天」琥珀标签）、专注中（左侧番茄红细条 + 剩余时间）。</td></tr>
+              <tr><td><b>打卡行 / 卡片</b></td><td>左侧 24px 打卡圆钮，中间名称与来源/连续信息，右侧连续天数或开始专注按钮。点击区域整行不小于 44px。</td><td>未打卡（描边圆）、已打卡（苔绿实心勾 + 盖章动效）、今日休息（弱化并标注）、专注打卡可开始（番茄红播放钮）。</td></tr>
+              <tr><td><b>计时环</b></td><td>专注视图直径约 280px，右卡 96–110px；进度以剩余比例绘制，从 12 点方向顺时针。中心显示 mm:ss（超过 60 分钟显示 h:mm:ss）。</td><td>专注中（番茄红）、暂停（环变浅并显示「已暂停」）、短休/长休（苔绿）、完成（满环回到初始）。</td></tr>
+              <tr><td><b>按钮</b></td><td>主按钮番茄红实心白字；次按钮白底描边；文字按钮无边框；危险操作（放弃、删除）使用文字红或描边红，不默认填充。</td><td>默认、悬停、按下、聚焦（2px 可见焦点环）、加载（保存/导出）、禁用（附原因提示）。</td></tr>
+              <tr><td><b>结算卡片</b></td><td>宽 360–400px，居中浮层；顶部显示完成图形与「专注完成」，中部来源与时长，底部主次行动。按 Esc 等同「稍后」。焦点自动落入主按钮。</td><td>任务来源、习惯来源（成功 / 未打卡原因）、自由专注三种内容变体。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.4 动效与反馈</h3>
+        <ul class="tight">
+          <li>时长：微交互 120–180ms，浮层进出 180–240ms，缓动统一 <code>cubic-bezier(.2,.7,.2,1)</code>；不做弹跳、旋转彩带或全屏粒子。</li>
+          <li>打卡「盖章」：圆钮缩放 1 → 1.12 → 1 并填充苔绿，仅一次；任务完成：复选框勾选 + 标题划线过渡后移出列表。</li>
+          <li>专注进行中：计时环可选的极缓慢呼吸（透明度 ±4%，周期 4s）；系统开启「减少动态效果」时关闭所有非必要过渡与呼吸。</li>
+          <li>完成反馈层级：声音（可关）→ 系统通知（可关）→ 应用内结算卡 → 静态进度更新；任何一层失败，其余层仍工作。</li>
+        </ul>
+
+        <h3>7.5 文案语气</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">场景</th><th style="width:38%">建议文案</th><th>避免</th></tr></thead>
+            <tbody>
+              <tr><td>今日待办为空</td><td>今天还没有安排。写下第一件事，或者先专注 25 分钟。</td><td>「你今天一事无成」等指责式文案。</td></tr>
+              <tr><td>连续打卡中断</td><td>连续天数从今天重新开始，之前的记录都还在。</td><td>「连续打卡失败！」「前功尽弃」。</td></tr>
+              <tr><td>放弃专注确认</td><td>放弃本轮将不计入专注记录与统计，确定放弃吗？</td><td>「你确定要半途而废吗？」</td></tr>
+              <tr><td>全部打卡完成</td><td>今天的习惯都照顾到了。</td><td>夸张庆祝、抽奖或积分弹窗。</td></tr>
+              <tr><td>删除确认</td><td>说明删除范围、是否可恢复、对专注记录的影响。</td><td>模糊的「确定删除吗？」</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.6 可访问性</h3>
+        <ul class="tight">
+          <li>所有交互元素可仅用键盘到达与操作，焦点顺序与视觉顺序一致，焦点环清晰可见（不以 <code>outline:none</code> 直接移除）。</li>
+          <li>颜色不作为唯一信息载体：优先级同时提供文字标签/读屏名称；已打卡同时有勾选图形与「已打卡」文本；状态变化区域使用 <code>aria-live="polite"</code> 播报。</li>
+          <li>倒计时不每秒触发读屏播报；仅在阶段开始、暂停、完成时播报，倒计时文本提供可查询的静态更新时间。</li>
+          <li>尊重系统「减少动态效果」与缩放设置；界面缩放到 200% 时主要功能不截断。</li>
+        </ul>
+      </section>
+      <!-- 08 TECH -->
+      <section id="tech">
+        <div class="sec-head"><span class="sec-no">08</span><h2>技术方案与边界</h2></div>
+        <p class="lede">技术选型服务于三个产品约束：<b>离线可靠、计时不漂移、在 Windows 上可稳定交付</b>。已确认仅面向 Windows 10 / 11（x64）后，实际实现采用 <b>Electron 45 + React 19 + TypeScript + Vite 8</b>：Electron 主进程承载全部领域规则、计时状态机与 SQLite 持久化，渲染层只负责界面与输入意图，不把关键逻辑散落在页面中。相较原草案的 Tauri 2 + Rust，Electron 内置 Node 24（可直接使用 <code>node:sqlite</code>）与 Chromium 内核，在无 Rust / MSVC 工具链的环境下交付更确定、Windows 渲染更一致；代价是安装包与内存占用更大，已在预算中如实调整。</p>
+
+        <div class="grid-3">
+          <div class="card"><span class="k">Shell</span><h4>Electron 45.8.2（Windows x64）</h4><p>主进程负责单实例、窗口与窗口状态记忆、系统托盘与动态菜单、全局快捷键、系统通知、退出确认、快速收集浮窗与 250ms 计时 ticker；使用 <code>electron-builder 26</code> 生成 NSIS 安装包。</p></div>
+          <div class="card"><span class="k">UI</span><h4>React 19 + TypeScript + Vite 8</h4><p>组件与样式全部自建，使用 CSS 变量承接设计令牌；不引入额外状态库，页面通过 Context 消费主进程广播的单一 <code>snapshot</code>，仅保存标签页、弹层等界面状态。生产构建注入严格 CSP。</p></div>
+          <div class="card"><span class="k">Storage</span><h4>SQLite（<code>node:sqlite</code>，WAL）</h4><p>使用 Electron 内置 Node 24 的 <code>DatabaseSync</code>，无需原生扩展编译；启用外键、WAL、<code>busy_timeout</code> 与事务边界。数据库文件位于 <code>%APPDATA%\Shiyu\shiyu.db</code>（可用 <code>SHIYU_USER_DATA</code> 覆盖），不写入安装目录。</p></div>
+        </div>
+
+        <h3>8.1 逻辑架构</h3>
+        <div class="flow">
+          <div class="node"><b>React 界面层（<code>src/</code>）</b><span>今天 / 待办 / 专注 / 打卡 / 设置 / 快速收集窗；只渲染 <code>snapshot</code> 与发送意图，不做计时与规则裁决</span></div>
+          <div class="arrow">⇄</div>
+          <div class="node accent"><b>Preload（<code>contextBridge</code>）+ IPC</b><span>仅暴露白名单 <code>window.shiyu</code>；调用返回 <code>{ok,data,error}</code> 并在前端解包为异常；<code>app:changed</code> 广播完整快照</span></div>
+          <div class="arrow">⇄</div>
+          <div class="node accent"><b>Electron 主进程 ShiyuService（唯一真相）</b><span>任务规则 · 打卡与连续天数 · 今日统计 · 计时状态机 · 幂等结算 · 恢复 · 提醒 · 导出 · 重置</span></div>
+          <div class="arrow">⇄</div>
+          <div class="node leaf"><b>SQLite + Windows 系统能力</b><span>事务持久化 · 托盘 · 通知 · 全局快捷键 · 单实例 · 退出确认 · 系统保存对话框</span></div>
+        </div>
+        <ul class="tight">
+          <li><b>计时后端化：</b>主进程 <code>ShiyuService</code> 维护权威 <code>timer_state</code> 与基于「结束时间戳 <code>end_at</code> / 暂停剩余毫秒 <code>remaining_ms</code>」的计算，不依赖前端 <code>setInterval</code> 累减。主进程以 250ms ticker 驱动阶段切换、广播快照并发出完成事件；前端仅用本地 250ms 时钟渲染倒计时，窗口隐藏、最小化或切到后台都不影响计时。</li>
+          <li><b>启动对账与恢复：</b><code>ShiyuService</code> 构造时先执行一次计时对账：运行中的专注未到期则继续运行；已到期则幂等结算为已完成（<code>recovered=true</code>，写会话、按结束本地日补自动打卡、不自动完成任务、<code>break_pending=0</code>）；暂停的专注恢复为暂停且剩余时间不变；异常退出的休息直接丢弃，不补时。</li>
+          <li><b>今日统计：</b>由 <code>getSnapshot()</code> 按 4.1 口径在领域层聚合，前端不自行计算，保证「今天」页、待办、专注、打卡四处的数字一致；跨本地日由前端定时检测并重新拉取快照。</li>
+          <li><b>事务边界：</b>专注完成结算（写 <code>focus_sessions</code>、循环计数 +1、来源习惯自动打卡、更新 <code>timer_state</code>）在一个 SQLite 事务内完成；任一步失败整体回滚，保留运行态并由 IPC 返回可读错误，不产生脏数据。</li>
+          <li><b>错误模型与安全：</b>主进程统一抛出中文可读错误消息，IPC 层包装为 <code>{ok:false,error}</code>，前端统一 toast 提示；窗口启用 <code>contextIsolation: true</code>、<code>nodeIntegration: false</code>、<code>sandbox: true</code>，生产页面 CSP 仅允许 <code>'self'</code>，阻止新窗口与外部导航；V1 不发起任何业务网络请求。</li>
+        </ul>
+
+        <h3>8.2 建议目录边界</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:28%">位置（实际工程）</th><th>职责</th></tr></thead>
+            <tbody>
+              <tr><td><code>electron/lib/service.cjs</code></td><td>领域层唯一真相：任务、习惯、连续天数、月历统计、今日快照、计时状态机、幂等结算、启动恢复、提醒收集、导出与重置。</td></tr>
+              <tr><td><code>electron/lib/db.cjs</code>、<code>electron/lib/time.cjs</code></td><td>SQLite 结构 v1、迁移前备份、事务封装、默认设置；本地日期 / 时间 / 周几 / 月范围工具。</td></tr>
+              <tr><td><code>electron/main.cjs</code>、<code>electron/preload.cjs</code></td><td>主进程：单实例、窗口与位置记忆、托盘动态菜单、通知、全局快捷键、快速收集窗、250ms ticker、提醒轮询、退出确认与全部 IPC 处理器；Preload 暴露 <code>window.shiyu</code>。</td></tr>
+              <tr><td><code>src/App.tsx</code>、<code>src/context.tsx</code>、<code>src/api.ts</code></td><td>前端入口：快照订阅与广播刷新、主题同步、跨日检测、全局快捷键、确认弹窗 Promise 化与 toast；页面按 today / tasks / focus / habits / settings 组织。</td></tr>
+              <tr><td><code>src/components/</code>、<code>src/modals/</code>、<code>src/onboarding/</code>、<code>src/QuickCapture.tsx</code>、<code>src/styles.css</code></td><td>设计令牌与基础组件、任务 / 习惯 / 结算弹层、三步首次引导、快速收集浮窗与响应式样式。</td></tr>
+              <tr><td><code>tests/domain.test.cjs</code>、<code>scripts/</code></td><td><code>node:test</code> 领域单元测试（14 项）；图标生成脚本与开发启动脚本、electron-builder 打包配置。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>8.3 质量保障与性能预算</h3>
+        <div class="grid-2">
+          <div class="card"><span class="k">Testing</span><h4>测试策略（已落地）</h4><p><b>领域单元测试：</b><code>node --test</code> 覆盖 14 组用例——任务顺延 / 清单 / 完成 / 删除传播；专注完整状态机、长休循环、放弃与非法操作；习惯自动打卡、手动保留、归档 / 删除 / 跨日非计划日；连续天数与月历统计；提醒去重；三种崩溃恢复与幂等；设置校验、导出 JSON 与双重确认重置。<br><b>桌面 E2E：</b>使用 Playwright 驱动真实 Electron 进程完成三步引导、任务与计划、习惯打卡与详情、专注暂停 / 放弃 / 专注视图、结算卡与短休、强制结束进程后的恢复、深浅主题、960×620 窄窗、导出与重置；打包后的 <code>win-unpacked/时屿.exe</code> 另做启动与建库冒烟。<br><b>安装包验收：</b>静默安装 NSIS 到临时目录、确认快捷方式与卸载清理均通过；建议发布前在 Windows 10 22H2 与 Windows 11 23H2 各跑一遍 A1–A12。</p></div>
+          <div class="card"><span class="k">Budgets</span><h4>性能与体积（按 Electron 调整）</h4><p>打包实测：<code>Shiyu-Setup-1.0.0.exe</code> 约 116MB，安装后应用目录约 358MB，<code>app.asar</code> 约 0.5MB。<br>验收目标：冷启动至可交互 ≤ 3 秒；常驻空闲内存 ≤ 300MB；计时显示相对真实时间误差 ≤ 1 秒；本地 20,000 条任务 / 20,000 条会话下今日查询 ≤ 50ms；数据库写入失败不丢界面输入。</p></div>
+        </div>
+        <ul class="tight">
+          <li><b>隐私与安全：</b>V1 不发起业务网络请求、不收集遥测与崩溃上报；Electron 渲染进程开启 <code>contextIsolation</code> 与 <code>sandbox</code>、关闭 <code>nodeIntegration</code>，仅通过 Preload 暴露白名单 API；生产页面 CSP 仅允许 <code>'self'</code>；禁止新窗口与外部导航；导出文件仅写入用户通过系统保存对话框选择的位置。</li>
+          <li><b>Windows 平台边界：</b>仅支持 Windows 10 / 11（x64）；Electron 自带 Chromium 与 Node 24，不依赖 WebView2 或 Rust 工具链。深色主题跟随 Windows 系统设置；通知通过 Electron <code>Notification</code> 调用系统通知中心；托盘与全局快捷键按 Windows 行为实现，快捷键被系统或其他应用占用时在设置页显示注册失败说明。当前构建未配置代码签名证书，首次运行可能触发 SmartScreen 提示，正式发布前需补充签名。</li>
+          <li><b>安装包：</b>Windows NSIS（x64），非一键安装、可修改安装目录，创建桌面与开始菜单「时屿」快捷方式；卸载默认保留 <code>%APPDATA%\Shiyu</code> 数据目录。V1 不支持 macOS、Linux 与移动端。</li>
+        </ul>
+      </section>
+      <!-- 09 METRICS -->
+      <section id="metrics">
+        <div class="sec-head"><span class="sec-no">09</span><h2>指标与验收</h2></div>
+        <p class="lede">V1 不内置遥测上报，因此指标首先作为<b>内测评估框架</b>：通过招募受试者、任务后访谈与经用户同意的本地数据导出进行观察。若未来引入任何遥测，必须默认关闭、明确告知并单独征得同意。</p>
+
+        <h3>9.1 指标体系</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:17%">层级</th><th style="width:28%">指标与口径</th><th style="width:20%">内测假设目标</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><b>北极星</b></td><td><b>周人均有效专注轮数</b>：每周活跃用户中，来源为任务或专注打卡习惯、状态为「已完成」的专注会话数 ÷ 周活跃用户数。</td><td>≥ 5 轮 / 周 / 活跃用户</td><td>同时衡量「真的在专注」与「专注与待办/习惯发生了连接」，排除自由专注，避免只测出计时器使用量。</td></tr>
+              <tr><td rowspan="4"><b>过程指标</b></td><td><b>首次闭环率</b>：新用户在首次启动后的 3 个自然日内，完成至少 1 轮任务来源或习惯来源专注的比例。</td><td>≥ 50%</td><td>验证「今天」引导与一键开始是否足够顺滑。</td></tr>
+              <tr><td><b>任务专注完成转化率</b>：任务来源专注完成结算中，选择「完成任务」的比例。</td><td>观察值，不设硬目标</td><td>过低说明任务拆得太大或结算时机不对；过高需检查是否误点。</td></tr>
+              <tr><td><b>习惯来源自动打卡占比</b>：全部打卡中来源为「专注」的比例。</td><td>≥ 20%</td><td>验证「专注 → 打卡」这条缝合线是否被真实使用。</td></tr>
+              <tr><td><b>第 4 周留存</b>：首周完成过至少 1 轮专注的用户中，第 4 周仍有至少 2 天使用记录的比例。</td><td>≥ 25%</td><td>轻量工具的关键健康度；不追求日活最大化。</td></tr>
+              <tr><td rowspan="4"><b>护栏指标</b></td><td><b>数据丢失 / 计时错误</b>：导致记录缺失或轮次错误的缺陷数。</td><td>0</td><td>阻断发布。</td></tr>
+              <tr><td><b>放弃专注率</b>：放弃会话数 ÷ 全部专注会话数。</td><td>观察值 &lt; 25%</td><td>异常升高可能意味着时长设置过长、放弃流程过顺滑或打断过多。</td></tr>
+              <tr><td><b>提醒关闭 / 通知拒绝率</b></td><td>观察值</td><td>过高时减少默认提醒或优化文案与时机，不强行提高触达。</td></tr>
+              <tr><td><b>核心任务完成时间（可用性测试）</b></td><td>首次使用完成「新建任务并开始专注」≤ 30 秒</td><td>检验信息架构与视觉层级是否直观。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.2 P0 验收清单</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:5%">#</th><th style="width:19%">验收项</th><th>通过标准（可执行验证）</th></tr></thead>
+            <tbody>
+              <tr><td class="num">A1</td><td><b>今日工作台</b></td><td>新装启动并跳过引导后落在今天页空状态；新增一条计划日期为今天的任务，三项进度与列表同步变化；删除全部任务后恢复空状态，无预置假数据。</td></tr>
+              <tr><td class="num">A2</td><td><b>待办规则</b></td><td>收集箱、今天、计划、已完成四个清单的归属符合 4.2.2；过去未完成任务出现在今天并显示正确顺延天数；完成任务后可恢复且原计划日期不变；删除任务后关联会话保留标题且不再计入该任务。</td></tr>
+              <tr><td class="num">A3</td><td><b>计时基本流</b></td><td>任务 → 开始专注 → 暂停 10 秒 → 继续，实际剩余时间与 wall clock 一致；放弃后会话标记已放弃且不计入今日统计；同一时刻不能启动第二个会话。</td></tr>
+              <tr><td class="num">A4</td><td><b>循环与长休</b></td><td>默认 N=4：前 3 轮完成建议短休，第 4 轮完成只提供长休；完成或跳过短休不清零计数；完成或跳过第 4 轮后的长休计数归零；第 4 轮后直接开始新专注视作跳过长休并归零。</td></tr>
+              <tr><td class="num">A5</td><td><b>任务结算与回写</b></td><td>任务专注完成结算选择「完成任务」→ 任务状态为已完成、今日待办 +1、会话计入专注轮数与分钟；任务实际专注分钟等于其已完成会话之和；选择「还差一点」则任务保持未完成但仍累计时长。</td></tr>
+              <tr><td class="num">A6</td><td><b>专注自动打卡</b></td><td>开启专注打卡的习惯，完成一轮绑定专注后自动生成唯一一条当日打卡（来源专注）；已有手动打卡时不重复写入；撤销后专注记录保留且不再显示已打卡。</td></tr>
+              <tr><td class="num">A7</td><td><b>连续天数口径</b></td><td>用 4.4.3 四个示例及跨周休息日、修改计划重算、最长连续场景编写自动化测试并全部通过；今天未打卡不提前中断，次日仍未打卡则归零。</td></tr>
+              <tr><td class="num">A8</td><td><b>异常恢复</b></td><td>强制结束进程后重启：未到期会话继续计时；已到期会话只结算一次并补记正确日期的习惯打卡；暂停会话恢复为暂停且剩余时间不变；重复重启不产生重复会话。</td></tr>
+              <tr><td class="num">A9</td><td><b>通知与托盘</b></td><td>窗口关闭后隐藏到托盘且计时继续；托盘显示剩余时间并可暂停/继续/打开；系统通知被拒绝时应用内结算卡与托盘仍正常提示。</td></tr>
+              <tr><td class="num">A10</td><td><b>离线与数据</b></td><td>断开网络从首次启动到完成全部 P0 流程无任何功能受阻；导出的 JSON 包含 <code>schemaVersion</code>、<code>exportedAt</code>、<code>app</code>、<code>tasks</code>、<code>habits</code>、<code>checkins</code>、<code>focusSessions</code>、<code>settings</code> 八个顶层字段且可被解析；清空数据需两次确认并回到首次引导，确认完成后回到今天页。</td></tr>
+              <tr><td class="num">A11</td><td><b>输入与边界</b></td><td>空白任务标题、超长标题、空习惯名、未选任何星期、非法时长（0、超上限、小数）均被阻止保存并显示明确原因；合法边界值（如 1 天、120 分钟）可保存。</td></tr>
+              <tr><td class="num">A12</td><td><b>体验底线</b></td><td>键盘可完成新建任务、切换主导航、开始/暂停专注、关闭弹层；减少动态效果开启后无呼吸与位移动效；200% 缩放下主要行动按钮不被遮挡。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted"><b>回归矩阵：</b>Windows 10 22H2 / Windows 11 23H2（x64）。至少使用真实安装包执行 A1–A10，A11–A12 可在自动化或开发构建上覆盖后抽查。当前 v1.0 已完成领域单元测试（14 项）、Playwright Electron 端到端流程、<code>win-unpacked/时屿.exe</code> 冒烟以及 NSIS 静默安装/卸载验证；Windows 10 / 11 真机双系统回归建议在发布前补齐。</p>
+      </section>
+      <!-- 10 ROADMAP -->
+      <section id="roadmap">
+        <div class="sec-head"><span class="sec-no">10</span><h2>路线图与风险</h2></div>
+        <p class="lede">以「每阶段有明确出口条件」推进，不以功能数量堆叠版本。进入下一阶段前，上一阶段的出口条件必须全部满足。v1.0 Windows 实施版已完成阶段 0–2 的全部 P0 落地与自动化验证，后续重点转向阶段 3–4 的真机内测、代码签名与发布。</p>
+
+        <h3>10.1 阶段规划</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:17%">阶段</th><th style="width:31%">目标</th><th style="width:27%">主要产出</th><th>出口条件</th></tr></thead>
+            <tbody>
+              <tr><td><b>阶段 0 · 方案冻结</b></td><td>确认产品边界、名称、平台与待确认决策。</td><td>评审通过的本 PRD（v1.0）；关键交互原型；验收用例清单。</td><td>第 11 节事项全部有明确结论，无阻断级分歧。</td></tr>
+              <tr><td><b>阶段 1 · 规则与内核</b></td><td>先把不可见的正确性做扎实：数据模型、计时状态机、打卡与统计规则。</td><td>Electron 主进程领域层（<code>ShiyuService</code>）与 <code>node:test</code> 单元测试；SQLite 结构 v1 与备份；计时对账与崩溃恢复；导出能力。</td><td>状态机、连续天数、今日统计、异常恢复的自动化测试全部通过；数据库不变量可验证。</td></tr>
+              <tr><td><b>阶段 2 · MVP 闭环</b></td><td>交付「今天」工作台与待办、专注、打卡三模块，以及托盘、通知、快捷收集。</td><td>React 19 桌面界面；浅色/深色主题；三步首次引导；P0 全部交互；Windows NSIS 安装包。</td><td>内部走通 A1–A12 验收清单；主流程无阻断缺陷。</td></tr>
+              <tr><td><b>阶段 3 · 内测与打磨</b></td><td>在真实桌面环境验证可靠性、可理解性与价值假设。</td><td>Windows 代码签名安装包；Windows 10/11 真机回归与可用性测试报告；问题修复清单；指标观察记录。</td><td>发布门禁全部满足；无数据丢失与计时错误；受试者能独立完成首次闭环。</td></tr>
+              <tr><td><b>阶段 4 · v1.0 发布</b></td><td>公开发布本地免费版，建立反馈渠道。</td><td>正式安装包、版本说明、反馈入口说明。</td><td>P0 完成且 P1 不阻塞发布；发布后无高危缺陷。</td></tr>
+              <tr><td><b>后续 · v1.x</b></td><td>按价值排序交付 P1：统计页与周报 → 数据导入与自动备份 → 子任务/标签/搜索 → 更多习惯类型 → 白噪音与置顶计时窗。</td><td>每项独立评估，不预设全部进入同一版本。</td><td>以真实使用数据与反馈决定优先级；不破坏既有本地数据与规则。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>10.2 主要风险与应对</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:20%">风险</th><th style="width:25%">触发信号</th><th>影响</th><th style="width:27%">应对</th></tr></thead>
+            <tbody>
+              <tr><td><b>「缝合」退化为拼盘</b></td><td>用户只使用其中一个模块；任务专注占比低；习惯专注打卡无人使用。</td><td>失去差异化，与独立工具无异。</td><td>坚持三条缝合线为 P0；首页与结算卡持续强化连接；用「有效专注轮数」而非总计时长衡量价值。</td></tr>
+              <tr><td><b>范围膨胀</b></td><td>开发过程中不断加入子任务、云同步、AI、复杂习惯类型。</td><td>延期、质量下降、界面变重。</td><td>第 3 节非目标与 P0 冻结；新增需求先进入 P1/P2 池并按原则 02 评估。</td></tr>
+              <tr><td><b>计时与系统集成差异</b></td><td>休眠唤醒后时间漂移；通知不出现；托盘或全局快捷键行为不符合预期。</td><td>直接破坏信任，是最高优先级缺陷。</td><td>主进程以时间戳与 250ms ticker 计时，不依赖前端累减；按 A3/A8/A9 在 Windows 真实安装包验证；通知失败或快捷键被占用时保留应用内结算卡、Toast 与托盘降级路径。</td></tr>
+              <tr><td><b>打卡带来压力</b></td><td>连续中断后用户不再打开；反馈中出现「怕断签」。</td><td>打卡从帮助变成负担，导致流失。</td><td>不惩罚、不红色警示、不推送焦虑文案；归档保留历史；连续中断文案强调「记录还在」；提醒默认关闭。</td></tr>
+              <tr><td><b>本地数据丢失</b></td><td>异常断电、磁盘满、迁移失败、用户误清空。</td><td>不可逆的用户信任损失。</td><td>WAL 与事务；迁移前自动备份；导出 JSON；清空数据双重确认；写入失败回滚并提示。</td></tr>
+              <tr><td><b>显示与缩放差异</b></td><td>不同 DPI / 缩放、字体回退与深浅色主题下，卡片或日期控件出现错位、截断。</td><td>界面错位或交互失效，返工。</td><td>自建基础组件与统一设计令牌；用 1180×760 默认尺寸与 960×620 最小尺寸、浅色 / 深色主题纳入回归；尽早产出 Windows 安装包做真机检查。</td></tr>
+              <tr><td><b>提醒造成打扰</b></td><td>通知拒绝率高；用户关闭习惯提醒。</td><td>产品被感知为骚扰源，甚至被卸载。</td><td>习惯提醒默认关闭且每习惯每日最多一次；专注通知只在阶段结束发出；遵循用户关闭选择，不重复索权。</td></tr>
+              <tr><td><b>商业化不确定</b></td><td>本地免费版无收入；用户对专业版付费意愿未知。</td><td>长期投入缺乏支撑。</td><td>V1 先验证真实使用价值；后续就「买断专业版」做单独调研，不在本阶段引入账号与付费墙。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11 OPEN -->
+      <section id="open">
+        <div class="sec-head"><span class="sec-no">11</span><h2>待确认事项与下一步</h2></div>
+        <p class="lede">以下记录 v0.1 草案提出的七项决策。D1–D5 已确认并在 v1.0 Windows 实施版中落地；D6、D7 仍待后续确认，不阻断本次 Windows 交付。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:6%">编号</th><th style="width:24%">决策问题</th><th style="width:30%">结论 / 默认假设</th><th>影响与状态</th></tr></thead>
+            <tbody>
+              <tr><td class="num">D1</td><td><b>产品名是否采用「时屿」</b>（英文副标 Shiyu）？</td><td>采用「时屿 Shiyu」，定位为「桌面时间伙伴」。</td><td>已确认：品牌名、图标、托盘与安装包名称已统一为「时屿」。</td></tr>
+              <tr><td class="num">D2</td><td><b>首发平台</b>：Windows 与 macOS 同步发布，还是先单平台？</td><td>仅 Windows 10 / 11（x64）单平台首发；macOS、Linux 与移动端暂不支持。</td><td>已确认：技术方案相应采用 Electron 45 + <code>node:sqlite</code>，仅提供 Windows NSIS 安装包。</td></tr>
+              <tr><td class="num">D3</td><td><b>「专注打卡」是否作为 P0 必做</b>（习惯绑定专注、完成自动打卡）？</td><td>纳入 P0，作为「专注 → 打卡」核心缝合线。</td><td>已确认并实现：完成绑定习惯的专注自动写入当日打卡，已有手动打卡时保留手动来源。</td></tr>
+              <tr><td class="num">D4</td><td><b>V1 是否坚持纯本地、无账号、无移动端、无 AI</b>？</td><td>坚持。V1 完全离线，数据只在本机，不预留登录界面。</td><td>已确认：数据保存于本地 SQLite，无任何业务网络请求与遥测。</td></tr>
+              <tr><td class="num">D5</td><td><b>任务专注完成后的处理方式</b>：结算时由用户一键选择，还是自动完成？</td><td>结算卡提供「完成任务 / 还差一点」，不自动完成，避免误判。</td><td>已确认并实现：启动恢复结算时不自动完成任务；正常完成由用户在结算卡选择。</td></tr>
+              <tr><td class="num">D6</td><td><b>V1 商业模式</b>：完全免费本地版，是否接受？</td><td>暂按默认假设：免费本地基础版，不设付费墙；专业版另行调研。</td><td>待确认；若需付费，需补充授权、试用、购买与退款流程设计，V1 范围将扩大。</td></tr>
+              <tr><td class="num">D7</td><td><b>P1 的优先顺序</b>：先做统计页与周报，还是先做子任务/标签/搜索？</td><td>暂按默认假设：先做统计页与周报、数据导入与自动备份，再做任务增强与更多习惯类型。</td><td>待确认；影响下一迭代的架构预留与设计资源分配。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout leaf"><b>当前状态与下一步</b><p>D1–D5 已确认并落地为 v1.0 Windows 实施版；P0 功能、领域单元测试、Electron 端到端流程与 Windows NSIS 打包均已通过验证。下一步优先补齐 Windows 10 / 11 真机回归与代码签名，并确认 D6（商业模式）与 D7（P1 优先顺序）。</p></div>
+
+        <h3>文档变更记录</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:14%">版本</th><th style="width:18%">日期</th><th style="width:24%">变更内容</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td><b>v1.0</b></td><td>2026-12-29</td><td>Windows 单平台实施版：平台边界改为 Windows 10 / 11（x64）；技术方案由 Tauri + Rust 调整为 Electron 45 + React 19 + TypeScript + Vite 8 + <code>node:sqlite</code>，同步架构、目录、安全与体积实测（NSIS 安装包约 116MB）；数据模型补充 <code>break_pending</code>、<code>last_reminded_date</code>、<code>onboarded</code> 与结构版本说明；D1–D5 标记已确认，新增实施状态、测试覆盖与发布注意事项。</td><td>已实施（Windows）</td></tr>
+              <tr><td><b>v0.1</b></td><td>2026-12-29</td><td>首版草案：定位、闭环、P0/P1/P2 范围、功能规则、流程、数据模型、设计规范、技术方案、指标验收、路线图与风险。</td><td>已被 v1.0 取代</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="footer-note">
+          <span>时屿 Shiyu · 产品需求文档 v1.0（Windows 实施版）· 2026-12-29</span>
+          <span>本文件已与实际 Windows 实现同步；后续 P1 功能进入规划前需先确认 D6、D7。</span>
+        </div>
+      </section>
+    </div>
+  </article>
+</div>
+</body>
+</html>
