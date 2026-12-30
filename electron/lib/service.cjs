@@ -200,7 +200,7 @@ class ShiyuService {
       if (!Number.isInteger(n) || n < min || n > max) fail(`${label}需为 ${min}–${max} 的整数。`);
       next[key] = n;
     };
-    intField('focus_minutes', 5, 120, '专注时长');
+    intField('focus_minutes', 1, 180, '专注时长');
     intField('short_break_minutes', 1, 60, '短休时长');
     intField('long_break_minutes', 1, 90, '长休时长');
     intField('long_break_every', 2, 8, '长休间隔');
@@ -1199,6 +1199,39 @@ class ShiyuService {
         today_minutes: Math.floor((focusStatsRow.seconds || 0) / 60),
         today_seconds: focusStatsRow.seconds || 0,
       },
+    };
+  }
+
+  _focusSessionView(r) {
+    return {
+      id: r.id,
+      source_type: r.source_type,
+      source_id: r.source_id,
+      source_title: r.source_title_snapshot || '自由专注',
+      started_at: r.started_at,
+      ended_at: r.ended_at,
+      planned_seconds: r.planned_seconds,
+      actual_seconds: r.actual_seconds,
+      status: r.status,
+      local_date: r.local_date,
+    };
+  }
+
+  getFocusHistory(limit = 100) {
+    const parsed = Number.parseInt(limit, 10);
+    const max = Math.max(1, Math.min(500, Number.isFinite(parsed) ? parsed : 100));
+    const sessions = this.db
+      .prepare('SELECT * FROM focus_sessions ORDER BY ended_at DESC LIMIT ?')
+      .all(max)
+      .map((r) => this._focusSessionView(r));
+    const totals = this.db
+      .prepare("SELECT COUNT(*) AS rounds, COALESCE(SUM(actual_seconds), 0) AS seconds FROM focus_sessions WHERE status = 'completed'")
+      .get();
+    return {
+      total_rounds: totals.rounds || 0,
+      total_seconds: totals.seconds || 0,
+      total_minutes: Math.floor((totals.seconds || 0) / 60),
+      sessions,
     };
   }
 

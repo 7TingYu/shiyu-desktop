@@ -790,6 +790,42 @@ test('恢复：未到期的运行中专注继续运行，异常退出的休息�
 /* Settings, export & reset                                            */
 /* ------------------------------------------------------------------ */
 
+test('自定义专注时长：用于新会话并写入持久化记录与全部历史', () => {
+  const life = makeService(at(2026, 12, 29, 10, 0));
+  const { svc } = life;
+  assert.equal(svc.updateSettings({ focus_minutes: 7 }).focus_minutes, 7);
+  svc.startFocus({ sourceType: 'free' });
+  const timer = svc.getTimer();
+  assert.equal(timer.planned_seconds, 420);
+  life.advance(7 * 60_000);
+  assert.equal(svc.tick().changed, true);
+  assert.equal(svc.getSnapshot().settlement.actual_seconds, 420);
+  svc.dismissSettlement();
+
+  // next day, custom duration persists; aborted session is also recorded
+  life.setNow(at(2026, 12, 30, 9, 0));
+  assert.equal(svc.getSettings().focus_minutes, 7);
+  svc.startFocus({ sourceType: 'free' });
+  assert.equal(svc.getTimer().planned_seconds, 420);
+  life.advance(60_000);
+  svc.abandonFocus();
+
+  const history = svc.getFocusHistory(100);
+  assert.equal(history.total_rounds, 1);
+  assert.equal(history.total_seconds, 420);
+  assert.equal(history.total_minutes, 7);
+  assert.equal(history.sessions.length, 2);
+  assert.equal(history.sessions[0].status, 'aborted');
+  assert.equal(history.sessions[0].local_date, null);
+  assert.equal(history.sessions[1].status, 'completed');
+  assert.equal(history.sessions[1].local_date, '2026-12-29');
+  assert.equal(history.sessions[1].planned_seconds, 420);
+  const limited = svc.getFocusHistory(1);
+  assert.equal(limited.sessions.length, 1);
+  assert.equal(limited.total_rounds, 1);
+  assert.equal(limited.total_minutes, 7);
+});
+
 test('设置校验与更新、导出 JSON 与清空重置', () => {
   const life = makeService(at(2026, 12, 29, 10, 0));
   const { svc } = life;
@@ -799,8 +835,8 @@ test('设置校验与更新、导出 JSON 与清空重置', () => {
   assert.equal(defaults.theme, DEFAULT_SETTINGS.theme);
   assert.equal(defaults.onboarded, false);
 
-  assert.throws(() => svc.updateSettings({ focus_minutes: 4 }), /5–120/);
-  assert.throws(() => svc.updateSettings({ focus_minutes: 121 }), /5–120/);
+  assert.throws(() => svc.updateSettings({ focus_minutes: 0 }), /1–180/);
+  assert.throws(() => svc.updateSettings({ focus_minutes: 181 }), /1–180/);
   assert.throws(() => svc.updateSettings({ short_break_minutes: 0 }), /1–60/);
   assert.throws(() => svc.updateSettings({ long_break_minutes: 91 }), /1–90/);
   assert.throws(() => svc.updateSettings({ long_break_every: 1 }), /2–8/);

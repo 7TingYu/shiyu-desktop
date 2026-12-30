@@ -14,7 +14,7 @@ import { HabitsPage } from './pages/HabitsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TasksPage } from './pages/TasksPage';
 import { TodayPage } from './pages/TodayPage';
-import { playTone } from './sound';
+import { playAlarm, playTone } from './sound';
 import type { HabitView, SmartList, Snapshot, Tab } from './types';
 import { cx, errorMessage, toDateStr } from './utils';
 
@@ -105,7 +105,9 @@ export function App() {
       setNow(Date.now());
     });
     const offSound = api.events.onSound((payload) => {
-      if (payload && payload.name) playTone(payload.name);
+      if (!payload || !payload.name) return;
+      if (payload.repeat && payload.repeat > 1) playAlarm(payload.name, payload.repeat);
+      else playTone(payload.name);
     });
     const offNavigate = api.events.onNavigate((payload) => {
       if (!payload) return;

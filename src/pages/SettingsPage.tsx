@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../components/Icons';
 import { useApp } from '../context';
@@ -17,6 +17,23 @@ interface StepperProps {
 }
 
 function Stepper({ value, min, max, unit, label, disabled, onChange }: StepperProps) {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const commit = () => {
+    const n = Number(draft);
+    if (draft.trim() === '' || !Number.isFinite(n)) {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.max(min, Math.min(max, Math.round(n)));
+    setDraft(String(clamped));
+    if (clamped !== value) onChange(clamped);
+  };
+
   return (
     <div className="stepper" role="group" aria-label={label}>
       <button
@@ -29,7 +46,28 @@ function Stepper({ value, min, max, unit, label, disabled, onChange }: StepperPr
         −
       </button>
       <span className="stepper-value">
-        {value}
+        <input
+          className="stepper-input"
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          step={1}
+          value={draft}
+          disabled={disabled}
+          aria-label={label}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              event.currentTarget.blur();
+            } else if (event.key === 'Escape') {
+              setDraft(String(value));
+              event.currentTarget.blur();
+            }
+          }}
+        />
         <small>{unit}</small>
       </span>
       <button
@@ -131,13 +169,13 @@ export function SettingsPage() {
           <div className="settings-row">
             <div className="settings-row-info">
               <span className="settings-label">专注时长</span>
-              <div className="settings-desc">每一轮番茄专注的时长，范围 5–120 分钟。</div>
+              <div className="settings-desc">每一轮专注的时长，可直接输入，范围 1–180 分钟；也可在专注页快速自定义。</div>
             </div>
             <div className="settings-control">
               <Stepper
                 value={settings.focus_minutes}
-                min={5}
-                max={120}
+                min={1}
+                max={180}
                 unit="分钟"
                 label="专注时长"
                 disabled={busy}
@@ -271,8 +309,8 @@ export function SettingsPage() {
           </div>
           <div className="settings-row">
             <div className="settings-row-info">
-              <span className="settings-label">系统通知</span>
-              <div className="settings-desc">专注结束、休息结束以及到点的习惯提醒会以系统通知弹出。</div>
+              <span className="settings-label">结束提示弹窗</span>
+              <div className="settings-desc">专注或休息结束时，在屏幕右下角弹出提示窗（可选择开始休息、查看并结算或稍后）；到点的习惯提醒同时发送系统通知。</div>
             </div>
             <div className="settings-control">
               <label className="switch">
@@ -281,7 +319,7 @@ export function SettingsPage() {
                   checked={settings.notifications_enabled}
                   disabled={busy}
                   onChange={(event) => void update({ notifications_enabled: event.target.checked }, 'notifications_enabled')}
-                  aria-label="开启系统通知"
+                  aria-label="开启结束提示弹窗与系统通知"
                 />
                 <span className="switch-track" />
               </label>

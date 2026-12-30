@@ -38,6 +38,12 @@ contextBridge.exposeInMainWorld('shiyu', {
     abandon: () => invoke('focus:abandon'),
     startBreak: (type) => invoke('focus:startBreak', { type }),
     skipBreak: () => invoke('focus:skipBreak'),
+    history: (limit = 100) => invoke('focus:history', { limit }),
+  },
+  alert: {
+    current: () => invoke('alert:current'),
+    close: () => invoke('alert:close'),
+    openMain: (payload) => invoke('alert:open-main', payload || {}),
   },
   settlement: {
     dismiss: () => invoke('settlement:dismiss'),
@@ -63,5 +69,6 @@ contextBridge.exposeInMainWorld('shiyu', {
     onSound: (cb) => subscribe('sound:play', cb),
     onNavigate: (cb) => subscribe('app:navigate', cb),
     onQuickShown: (cb) => subscribe('quick:shown', cb),
+    onAlertShow: (cb) => subscribe('alert:show', cb),
   },
 });

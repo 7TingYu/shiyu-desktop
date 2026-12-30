@@ -3,12 +3,42 @@ import { api } from '../api';
 import { Icon } from '../components/Icons';
 import { TimerRing } from '../components/TimerRing';
 import { useApp } from '../context';
-import { cx, formatClock, formatTime, remainingMsOf, totalMsOf } from '../utils';
+import type { FocusHistory, FocusSessionView } from '../types';
+import { cx, formatClock, formatShortDate, formatTime, remainingMsOf, toDateStr, totalMsOf } from '../utils';
+
+const DURATION_PRESETS = [15, 25, 45, 60, 90];
 
 export function FocusPage() {
   const { snapshot, now, run, confirm, openFocusView, setTab } = useApp();
   const { timer, tasks, habits, focus, settings } = snapshot;
   const [sourceValue, setSourceValue] = useState('free');
+  const [durationDraft, setDurationDraft] = useState(String(settings.focus_minutes));
+  const [historyTab, setHistoryTab] = useState<'today' | 'all'>('today');
+  const [history, setHistory] = useState<FocusHistory | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  useEffect(() => {
+    setDurationDraft(String(settings.focus_minutes));
+  }, [settings.focus_minutes]);
+
+  useEffect(() => {
+    if (historyTab !== 'all') return undefined;
+    let alive = true;
+    setHistoryLoading(true);
+    api.focus
+      .history(100)
+      .then((data) => {
+        if (!alive) return;
+        setHistory(data);
+        setHistoryLoading(false);
+      })
+      .catch(() => {
+        if (alive) setHistoryLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [historyTab, snapshot.revision]);
 
   const focusTasks = tasks.today_incomplete;
   const focusHabits = habits.today.filter((h) => h.focus_enabled && !h.checked_today);
@@ -35,7 +65,29 @@ export function FocusPage() {
   const pendingLong = timer.next_break_type === 'long';
   const pendingMinutes = timer.next_break_minutes || (pendingLong ? settings.long_break_minutes : settings.short_break_minutes);
 
-  const startFocus = () => {
+  const applyDuration = async (minutes: number): Promise<boolean> => {
+    const clamped = Math.max(1, Math.min(180, Math.round(Number(minutes) || settings.focus_minutes)));
+    setDurationDraft(String(clamped));
+    if (clamped === settings.focus_minutes) return true;
+    const result = await run(() => api.settings.update({ focus_minutes: clamped }));
+    return result !== undefined;
+  };
+
+  const commitDuration = () => {
+    const n = Number(durationDraft);
+    if (durationDraft.trim() === '' || !Number.isFinite(n)) {
+      setDurationDraft(String(settings.focus_minutes));
+      return;
+    }
+    void applyDuration(n);
+  };
+
+  const startFocus = async () => {
+    const n = Number(durationDraft);
+    if (durationDraft.trim() !== '' && Number.isFinite(n) && Math.max(1, Math.min(180, Math.round(n))) !== settings.focus_minutes) {
+      const ok = await applyDuration(n);
+      if (!ok) return;
+    }
     if (sourceValue.startsWith('task:')) {
       const id = sourceValue.slice(5);
       void run(() => api.focus.start({ sourceType: 'task', sourceId: id }));
@@ -90,12 +142,42 @@ export function FocusPage() {
         : `第 ${Math.min(every, timer.cycle_count + 1)} / ${every} 轮，共 ${totalMinutes} 分钟。保持专注，其他事情等会儿再说。`
     : pendingBreak
       ? `你刚完成了一轮专注。建议${pendingLong ? '长休' : '短休'} ${pendingMinutes} 分钟，让注意力缓一缓；也可以直接继续新的专注。`
-      : `选择一件今日任务，或者用自由专注进入状态。默认 ${settings.focus_minutes} 分钟专注、${settings.short_break_minutes} 分钟短休，每 ${every} 轮进入 ${settings.long_break_minutes} 分钟长休。`;
+      : `选择一件今日任务，或者用自由专注进入状态。当前专注 ${settings.focus_minutes} 分钟、短休 ${settings.short_break_minutes} 分钟，每 ${every} 轮进入 ${settings.long_break_minutes} 分钟长休；时长可随时自定义。`;
 
   const kicker = active ? (isBreak ? (longBreak ? '长休息' : '短暂休息') : paused ? '专注已暂停' : '专注中') : pendingBreak ? '等待休息' : '准备开始';
   const idleRingMs = (pendingBreak ? pendingMinutes : settings.focus_minutes) * 60000;
   const idleRingClock = formatClock(idleRingMs);
   const sourceLabel = pendingBreak ? '或者，继续下一轮专注' : '选择专注对象';
+
+  const sessionList = historyTab === 'today' ? focus.today_sessions : history ? history.sessions : [];
+  const historyCountText = historyTab === 'today' ? String(focus.today_sessions.length) : historyLoading && !history ? '…' : String(sessionList.length);
+  const historySummary =
+    historyTab === 'today'
+      ? `今日累计 ${focus.today_minutes} 分钟 · ${focus.today_rounds} 轮完成`
+      : history
+        ? `累计 ${history.total_minutes} 分钟 · ${history.total_rounds} 轮完成`
+        : '正在读取记录…';
+
+  const renderSessionRow = (session: FocusSessionView, showDate: boolean) => {
+    const localDate = session.local_date || toDateStr(new Date(session.ended_at));
+    return (
+      <div key={session.id} className={cx('session-row', session.status === 'aborted' && 'aborted')}>
+        <span className="session-dot" />
+        <div className="session-info">
+          <div className="session-title">{session.source_title || '自由专注'}</div>
+          <div className="session-sub">
+            {showDate ? `${formatShortDate(localDate)} ` : ''}
+            {formatTime(session.started_at)} – {formatTime(session.ended_at)} · 计划{' '}
+            {Math.max(1, Math.round(session.planned_seconds / 60))} 分钟
+          </div>
+        </div>
+        <span className="session-duration">{formatClock(session.actual_seconds * 1000)}</span>
+        <span className={cx('status-tag', session.status === 'aborted' ? 'aborted' : 'completed')}>
+          {session.status === 'aborted' ? '已放弃' : '已完成'}
+        </span>
+      </div>
+    );
+  };
 
   return (
     <div className="page page-focus">
@@ -157,6 +239,45 @@ export function FocusPage() {
 
             {!active && (
               <>
+                <div className="focus-duration-row">
+                  <span className="focus-duration-label">本轮时长</span>
+                  <div className="duration-chips" role="group" aria-label="选择本轮专注时长">
+                    {DURATION_PRESETS.map((minutes) => (
+                      <button
+                        key={minutes}
+                        type="button"
+                        className={cx('chip sm', settings.focus_minutes === minutes && 'active')}
+                        onClick={() => void applyDuration(minutes)}
+                        aria-pressed={settings.focus_minutes === minutes}
+                      >
+                        {minutes} 分钟
+                      </button>
+                    ))}
+                  </div>
+                  <label className="duration-custom">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={180}
+                      step={1}
+                      value={durationDraft}
+                      onChange={(event) => setDurationDraft(event.target.value)}
+                      onBlur={commitDuration}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          event.currentTarget.blur();
+                        } else if (event.key === 'Escape') {
+                          setDurationDraft(String(settings.focus_minutes));
+                          event.currentTarget.blur();
+                        }
+                      }}
+                      aria-label="自定义专注时长（分钟）"
+                    />
+                    <span>分钟</span>
+                  </label>
+                </div>
                 <div className="source-picker">
                   <label className="source-picker-label" htmlFor="focus-source-select">
                     {sourceLabel}
@@ -189,7 +310,7 @@ export function FocusPage() {
                   </select>
                 </div>
                 <div className="focus-controls-row">
-                  <button type="button" className="stage-btn primary" onClick={startFocus}>
+                  <button type="button" className="stage-btn primary" onClick={() => void startFocus()}>
                     <Icon name="play" size={14} />
                     {pendingBreak ? '继续新一轮专注' : '开始专注'}
                   </button>
@@ -264,42 +385,56 @@ export function FocusPage() {
         </div>
       </section>
 
-      <section className="panel sessions-panel" aria-label="今日专注记录">
+      <section className="panel sessions-panel" aria-label="专注记录">
         <div className="panel-head">
           <h2 className="panel-title">
-            今日专注记录
-            <span className="panel-count">{focus.today_sessions.length} 条</span>
+            {historyTab === 'today' ? '今日专注记录' : '全部专注记录'}
+            <span className="panel-count">{historyCountText} 条</span>
           </h2>
-          <span className="panel-sub">
-            今日累计 {focus.today_minutes} 分钟 · {focus.today_rounds} 轮完成
-          </span>
+          <div className="sessions-head-right">
+            <span className="panel-sub">{historySummary}</span>
+            <div className="segmented sessions-tabs" role="tablist" aria-label="专注记录范围">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={historyTab === 'today'}
+                className={cx(historyTab === 'today' && 'active')}
+                onClick={() => setHistoryTab('today')}
+              >
+                今天
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={historyTab === 'all'}
+                className={cx(historyTab === 'all' && 'active')}
+                onClick={() => setHistoryTab('all')}
+              >
+                全部记录
+              </button>
+            </div>
+          </div>
         </div>
-        {focus.today_sessions.length > 0 ? (
-          <div>
-            {focus.today_sessions.map((session) => (
-              <div key={session.id} className={cx('session-row', session.status === 'aborted' && 'aborted')}>
-                <span className="session-dot" />
-                <div className="session-info">
-                  <div className="session-title">{session.source_title || '自由专注'}</div>
-                  <div className="session-sub">
-                    {formatTime(session.started_at)} – {formatTime(session.ended_at)} · 计划{' '}
-                    {Math.max(1, Math.round(session.planned_seconds / 60))} 分钟
-                  </div>
-                </div>
-                <span className="session-duration">{formatClock(session.actual_seconds * 1000)}</span>
-                <span className={cx('status-tag', session.status === 'aborted' ? 'aborted' : 'completed')}>
-                  {session.status === 'aborted' ? '已放弃' : '已完成'}
-                </span>
-              </div>
-            ))}
+        {sessionList.length > 0 ? (
+          <div>{sessionList.map((session) => renderSessionRow(session, historyTab === 'all'))}</div>
+        ) : historyTab === 'all' && historyLoading ? (
+          <div className="empty-state">
+            <div className="empty-icon">
+              <Icon name="timer" size={24} />
+            </div>
+            <p className="empty-title">正在读取记录…</p>
           </div>
         ) : (
           <div className="empty-state">
             <div className="empty-icon">
               <Icon name="timer" size={24} />
             </div>
-            <p className="empty-title">今天还没有专注记录</p>
-            <p className="empty-text">完成一轮专注后，会在这里留下一条记录。放弃的轮次也会显示，但不计入统计。</p>
+            <p className="empty-title">{historyTab === 'today' ? '今天还没有专注记录' : '还没有专注记录'}</p>
+            <p className="empty-text">
+              {historyTab === 'today'
+                ? '完成一轮专注后，会在这里留下一条记录。放弃的轮次也会显示，但不计入统计。'
+                : '每一轮完成的专注都会保存在本地，未来可以随时回来查看累计时长与记录。'}
+            </p>
           </div>
         )}
       </section>

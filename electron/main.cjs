@@ -39,6 +39,10 @@ if (!gotLock) {
 let service = null;
 let mainWindow = null;
 let quickWindow = null;
+let alertWindow = null;
+let currentAlert = null;
+let alertHideTimer = null;
+let alertSeq = 0;
 let tray = null;
 let isQuitting = false;
 let firstHideNoticeShown = false;
@@ -242,6 +246,113 @@ function createQuickWindow() {
     }
   });
   loadRenderer(quickWindow, { window: 'quick' });
+}
+
+function createAlertWindow() {
+  if (alertWindow && !alertWindow.isDestroyed()) return alertWindow;
+  alertWindow = new BrowserWindow({
+    width: 396,
+    height: 188,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+    focusable: true,
+    hasShadow: false,
+    backgroundColor: '#00000000',
+    title: '时屿提示',
+    webPreferences: {
+      preload: preloadPath,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false,
+      spellcheck: false,
+    },
+  });
+  hardenWebContents(alertWindow);
+  alertWindow.setAlwaysOnTop(true, 'floating');
+  alertWindow.on('close', (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      hideAlert();
+    }
+  });
+  alertWindow.on('closed', () => {
+    alertWindow = null;
+  });
+  loadRenderer(alertWindow, { window: 'alert' });
+  return alertWindow;
+}
+
+function positionAlertWindow() {
+  if (!alertWindow || alertWindow.isDestroyed()) return;
+  try {
+    const display =
+      mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()
+        ? screen.getDisplayMatching(mainWindow.getBounds())
+        : screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    const wa = display.workArea;
+    const [w, h] = alertWindow.getSize();
+    const x = Math.round(wa.x + wa.width - w - 16);
+    const y = Math.round(wa.y + wa.height - h - 16);
+    alertWindow.setPosition(x, y, false);
+  } catch {
+    // ignore positioning errors
+  }
+}
+
+function hideAlert() {
+  clearTimeout(alertHideTimer);
+  alertHideTimer = null;
+  currentAlert = null;
+  if (alertWindow && !alertWindow.isDestroyed() && alertWindow.isVisible()) {
+    try {
+      alertWindow.hide();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function presentAlert(payload) {
+  try {
+    const win = createAlertWindow();
+    if (!win) return false;
+    currentAlert = payload;
+    clearTimeout(alertHideTimer);
+    const reveal = () => {
+      if (!win || win.isDestroyed() || currentAlert !== payload) return;
+      positionAlertWindow();
+      try {
+        win.webContents.send('alert:show', payload);
+      } catch {
+        // ignore
+      }
+      try {
+        win.showInactive();
+        win.setAlwaysOnTop(true, 'floating');
+      } catch {
+        return;
+      }
+      clearTimeout(alertHideTimer);
+      alertHideTimer = setTimeout(() => hideAlert(), 18000);
+    };
+    if (win.webContents.isLoadingMainFrame()) {
+      win.webContents.once('did-finish-load', () => setTimeout(reveal, 90));
+    } else {
+      setTimeout(reveal, 30);
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function showMainWindow(nav = null, focusView = false) {
@@ -552,33 +663,71 @@ function createTray() {
 /* Timer completion & reminders                                        */
 /* ------------------------------------------------------------------ */
 
+function alertBase(snapshot) {
+  return {
+    id: ++alertSeq,
+    sound_enabled: snapshot.settings.sound_enabled,
+    sound_name: snapshot.settings.sound_name,
+    theme: snapshot.settings.theme,
+  };
+}
+
+function focusCompletedAlertPayload(snapshot) {
+  const settlement = snapshot.settlement;
+  if (!settlement) return null;
+  const minutes = Math.max(1, Math.round(settlement.actual_seconds / 60));
+  const info = settlement.habit_checkin;
+  let note = '';
+  if (info) {
+    if (info.state === 'success') {
+      note = `已为「${info.name}」完成今日打卡${info.streak ? `，已连续 ${info.streak} 天` : ''}。`;
+    } else if (info.state === 'manual') {
+      note = `「${info.name}」今日已手动打卡${info.streak ? `，已连续 ${info.streak} 天` : ''}。`;
+    } else if (info.state === 'not_scheduled') {
+      note = '今天不是该习惯的打卡日，专注时长已记录。';
+    }
+  }
+  const long = settlement.suggested_break.type === 'long';
+  return {
+    ...alertBase(snapshot),
+    kind: 'focus-completed',
+    title: '专注完成',
+    subtitle: `${settlement.title} · ${minutes} 分钟`,
+    note,
+    break_type: settlement.suggested_break.type,
+    break_minutes: settlement.suggested_break.minutes,
+    break_label: long ? '长休' : '短休',
+    can_start_break: !!settlement.can_start_break,
+    can_complete_task: !!settlement.can_complete_task,
+    task_title: settlement.task ? settlement.task.title : '',
+    rounds: snapshot.focus.today_rounds,
+  };
+}
+
+function breakCompletedAlertPayload(phase, snapshot) {
+  const long = phase === 'long_break';
+  return {
+    ...alertBase(snapshot),
+    kind: 'break-completed',
+    title: long ? '长休结束' : '短休结束',
+    subtitle: long ? '一轮循环完成，准备好开始新的循环了吗？' : '休息结束，准备好继续下一轮了吗？',
+    note: `今天已完成 ${snapshot.focus.today_rounds} 轮专注。`,
+    rounds: snapshot.focus.today_rounds,
+    break_type: long ? 'long' : 'short',
+  };
+}
+
 function handleTimerEvents(events, snapshot, now) {
   const settings = snapshot.settings;
   for (const evt of events) {
     if (evt.kind === 'focus-completed') {
-      if (settings.sound_enabled) sendToMain('sound:play', { name: settings.sound_name });
-      const settlement = snapshot.settlement;
-      const visibleFocused = mainWindow && mainWindow.isVisible() && mainWindow.isFocused();
-      if (settings.notifications_enabled && !visibleFocused && settlement) {
-        const minutes = Math.round(settlement.actual_seconds / 60);
-        showNotification({
-          title: '专注完成',
-          body: `${settlement.title} · ${minutes} 分钟。休息一下吧。`,
-          silent: true,
-          onClick: () => showMainWindow(),
-        });
-      }
+      const payload = focusCompletedAlertPayload(snapshot);
+      const shown = settings.notifications_enabled && payload ? presentAlert(payload) : false;
+      if (!shown && settings.sound_enabled) sendToMain('sound:play', { name: settings.sound_name, repeat: 3 });
     } else if (evt.kind === 'break-completed') {
-      if (settings.sound_enabled) sendToMain('sound:play', { name: settings.sound_name });
-      if (settings.notifications_enabled) {
-        const long = evt.phase === 'long_break';
-        showNotification({
-          title: long ? '长休结束' : '短休结束',
-          body: long ? '一轮循环完成，准备好开始新的循环了吗？' : '休息结束，准备好继续下一轮了吗？',
-          silent: true,
-          onClick: () => showMainWindow({ tab: 'today' }),
-        });
-      }
+      const payload = breakCompletedAlertPayload(evt.phase, snapshot);
+      const shown = settings.notifications_enabled ? presentAlert(payload) : false;
+      if (!shown && settings.sound_enabled) sendToMain('sound:play', { name: settings.sound_name, repeat: 3 });
     }
   }
 }
@@ -707,10 +856,12 @@ function setupIpc() {
   });
 
   handle('focus:start', (event, payload) => {
+    hideAlert();
     service.startFocus(payload || {});
     broadcastChanged(true);
     return true;
   });
+  handle('focus:history', (event, payload) => service.getFocusHistory(payload && payload.limit));
   handle('focus:pause', () => {
     service.pauseTimer();
     broadcastChanged(true);
@@ -722,29 +873,45 @@ function setupIpc() {
     return true;
   });
   handle('focus:abandon', () => {
+    hideAlert();
     service.abandonFocus();
     broadcastChanged(true);
     return true;
   });
   handle('focus:startBreak', (event, payload) => {
+    hideAlert();
     service.startBreak(payload && payload.type);
     broadcastChanged(true);
     return true;
   });
   handle('focus:skipBreak', () => {
+    hideAlert();
     service.skipBreak();
     broadcastChanged(true);
     return true;
   });
 
   handle('settlement:dismiss', () => {
+    hideAlert();
     service.dismissSettlement();
     broadcastChanged();
     return true;
   });
   handle('settlement:completeTask', () => {
+    hideAlert();
     service.completeTaskFromSettlement();
     broadcastChanged();
+    return true;
+  });
+
+  handle('alert:current', () => currentAlert);
+  handle('alert:close', () => {
+    hideAlert();
+    return true;
+  });
+  handle('alert:open-main', (event, payload) => {
+    hideAlert();
+    showMainWindow(payload || {});
     return true;
   });
 
@@ -809,6 +976,7 @@ function setupIpc() {
     return { canceled: false, path: result.filePath };
   });
   handle('settings:reset', () => {
+    hideAlert();
     service.resetAll();
     applyQuickShortcut();
     broadcastChanged(true);
@@ -863,6 +1031,7 @@ if (gotLock) {
     clearInterval(reminderInterval);
     clearInterval(trayTooltipInterval);
     clearTimeout(windowStateSaveTimer);
+    clearTimeout(alertHideTimer);
     try {
       globalShortcut.unregisterAll();
     } catch {

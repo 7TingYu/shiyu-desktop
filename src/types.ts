@@ -106,6 +106,31 @@ export interface FocusSessionView {
   local_date: string | null;
 }
 
+export interface FocusHistory {
+  total_rounds: number;
+  total_seconds: number;
+  total_minutes: number;
+  sessions: FocusSessionView[];
+}
+
+export interface AlertPayload {
+  id: number;
+  sound_enabled: boolean;
+  sound_name: SoundName;
+  theme: ThemeSetting;
+  kind: 'focus-completed' | 'break-completed';
+  title: string;
+  subtitle: string;
+  note?: string;
+  break_type?: 'short' | 'long';
+  break_minutes?: number;
+  break_label?: string;
+  can_start_break?: boolean;
+  can_complete_task?: boolean;
+  task_title?: string;
+  rounds?: number;
+}
+
 export interface Settlement {
   session_id: string;
   source_type: 'task' | 'habit' | 'free';

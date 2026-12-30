@@ -1,4 +1,4 @@
-import type { HabitDetail, HabitInput, Snapshot, Tab, TaskInput } from './types';
+import type { AlertPayload, FocusHistory, HabitDetail, HabitInput, Snapshot, Tab, TaskInput } from './types';
 
 export interface ShiyuApi {
   app: {
@@ -22,6 +22,12 @@ export interface ShiyuApi {
     abandon: () => Promise<boolean>;
     startBreak: (type: 'short' | 'long') => Promise<boolean>;
     skipBreak: () => Promise<boolean>;
+    history: (limit?: number) => Promise<FocusHistory>;
+  };
+  alert: {
+    current: () => Promise<AlertPayload | null>;
+    close: () => Promise<boolean>;
+    openMain: (payload?: { tab?: Tab; focusView?: boolean }) => Promise<boolean>;
   };
   settlement: {
     dismiss: () => Promise<boolean>;
@@ -44,9 +50,10 @@ export interface ShiyuApi {
   };
   events: {
     onChanged: (cb: (snapshot: Snapshot) => void) => () => void;
-    onSound: (cb: (payload: { name: string }) => void) => () => void;
+    onSound: (cb: (payload: { name: string; repeat?: number }) => void) => () => void;
     onNavigate: (cb: (payload: { tab?: Tab; habitId?: string; focusView?: boolean }) => void) => () => void;
     onQuickShown: (cb: () => void) => () => void;
+    onAlertShow: (cb: (payload: AlertPayload) => void) => () => void;
   };
 }
 
